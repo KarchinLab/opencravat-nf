@@ -1,0 +1,61 @@
+nextflow_process {
+
+    name "Test Process OPENCRAVAT_VCFANNO"
+    script "../main.nf"
+    process "OPENCRAVAT_VCFANNO"
+
+    tag "modules"
+    tag "modules_"
+    tag "opencravat_vcfanno"
+
+    test("homo_sapiens - vcf_gz") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/vcf/test.vcf.gz', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    process.out,
+                ).match() }
+            )
+        }
+
+    }
+
+    test("homo_sapiens - vcf_gz - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/homo_sapiens/illumina/vcf/test.vcf.gz', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    process.out,
+                ).match() }
+            )
+        }
+
+    }
+
+}
