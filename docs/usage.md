@@ -8,7 +8,7 @@
 
 ## Samplesheet input
 
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with at least two columns, and a header row as shown in the examples below.
 
 ```bash
 --input '[path to samplesheet file]'
@@ -20,24 +20,28 @@ The samplesheet can have as many columns as you desire, however, there is a stri
 
 ```csv title="samplesheet.csv"
 input,genome,runname,format
-sample1.vcf.gz,hg38,oc_sample_1
-sample2.vcf.gz,hg38,oc_sample2
+sample1.vcf.gz,hg38,oc_sample_1,vcf
+sample2.vcf.gz,hg38,group2,vcf
 ```
 
 | Column    | Description                                                                |
 | --------- | -------------------------------------------------------------------------- |
-| `input`   | Input file name. This can be in vcf,                                       |
+| `input`   | Input file name. Default is assumed to be VCF                              |
 | `genome`  | Reference genome used for coordinates. Must be one of `hg38,hg19,hg18`     |
-| `runname` | (Optional) Output name                                                     |
-| `format`  | (Optional) File format. Must be one of `oldcravat,vcf,cravat,clingen,hgvs` |
+| `runname` | (Optional) Output base name, `.sqlite` will be added. Defaults to 'input`  |
+| `format`  | (Optional) File format. Must be one of `vcf,oc-tsv,caid,hgvs,dbsnp,23andme,ancestrydna`. TODO: find/create documentation link |
+
+<!-- TODO remove oldcravat, cravat from all the downstream options and here -->
+
+<!-- TODO ensure all converters and reporters are installed along with installbase -->
 
 ### Additional options
 
 | Option                | Description                                                                                                                                     |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules |
+| --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules TODO link to https://github.com/KarchinLab/open-cravat-modules-karchinlab/tree/master/annotators |
 | --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                            |
-| --reports             | comma separated list of reports to generate from sqlite                                                                                         |
+| --reports             | comma separated list of reports to generate from the the SQLite database. From the list csv, excel, text, tsv, vcf                              |
 | --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                      |
 
 OpenCravat run options not available in the pipeline:
