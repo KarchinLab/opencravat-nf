@@ -24,11 +24,11 @@ sample1.vcf.gz,hg38,oc_sample_1,vcf
 sample2.vcf.gz,hg38,group2,vcf
 ```
 
-| Column    | Description                                                                |
-| --------- | -------------------------------------------------------------------------- |
-| `input`   | Input file name. Default is assumed to be VCF                              |
-| `genome`  | Reference genome used for coordinates. Must be one of `hg38,hg19,hg18`     |
-| `runname` | (Optional) Output base name, `.sqlite` will be added. Defaults to 'input`  |
+| Column    | Description                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `input`   | Input file name. Default is assumed to be VCF                                                                                 |
+| `genome`  | Reference genome used for coordinates. Must be one of `hg38,hg19,hg18`                                                        |
+| `runname` | (Optional) Output base name, `.sqlite` will be added. Defaults to 'input`                                                     |
 | `format`  | (Optional) File format. Must be one of `vcf,oc-tsv,caid,hgvs,dbsnp,23andme,ancestrydna`. TODO: find/create documentation link |
 
 <!-- TODO remove oldcravat, cravat from all the downstream options and here -->
@@ -37,12 +37,12 @@ sample2.vcf.gz,hg38,group2,vcf
 
 ### Additional options
 
-| Option                | Description                                                                                                                                     |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Option                | Description                                                                                                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules TODO link to https://github.com/KarchinLab/open-cravat-modules-karchinlab/tree/master/annotators |
-| --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                            |
-| --reports             | comma separated list of reports to generate from the the SQLite database. From the list csv, excel, text, tsv, vcf                              |
-| --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                      |
+| --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                                                                                                                             |
+| --reports             | comma separated list of reports to generate from the the SQLite database. From the list csv, excel, text, tsv, vcf                                                                                                                               |
+| --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                                                                                                                       |
 
 OpenCravat run options not available in the pipeline:
 
