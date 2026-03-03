@@ -77,6 +77,14 @@ We thank the following people for their extensive assistance in the development 
 
 If you would like to contribute to this pipeline, please see the [contributing guidelines](.github/CONTRIBUTING.md).
 
+The following tools should be installed for development:
+
+* [Nextflow](https://www.nextflow.io/docs/latest/install.html)
+* [nf-core tools](https://www.nextflow.io/docs/latest/install.html)
+* [nf-test](https://www.nf-test.com/installation/)
+* [pre-commit](https://pre-commit.com)
+
+
 ## Citations
 
 <!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->

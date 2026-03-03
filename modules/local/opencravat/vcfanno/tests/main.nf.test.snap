@@ -1,0 +1,35 @@
+{
+    "vcf_gz - hg18 - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.oc.vcf.gz:md5,2d7b9f2d04a8cbcd6cd2c39de4f328dd"
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,360999f7ec3f2306e0c01faafa94c0a8"
+                ],
+                "vcf": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.oc.vcf.gz:md5,2d7b9f2d04a8cbcd6cd2c39de4f328dd"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,360999f7ec3f2306e0c01faafa94c0a8"
+                ]
+            }
+        ],
+        "timestamp": "2026-03-02T11:18:57.999712396",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    }
+}
