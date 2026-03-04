@@ -1,0 +1,83 @@
+nextflow_process {
+
+    name "Test Process OPENCRAVAT"
+    script "../main.nf"
+    process "OPENCRAVAT"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_local"
+    tag "opencravat"
+
+    setup {
+        run("OPENCRAVAT_SETUP") {
+            script "../setup/main.nf"
+            process {
+                """
+                input[0] = [
+                    'hg38', 'hg38wgs',
+                    'cravat-converter', 'vcf-converter', 'oldcravat-converter',
+                    'textreporter', 'excelreporter', 'tagsampler', 'vcfinfo',
+                    'casecontrol', 'varmeta', 'wgbase', 'wghg19', 'wgncrna',
+                    'wglollipop', 'wgndex', 'wgcircossummary',
+                    'wgcodingvsnoncodingsummary', 'wggosummary', 'wgsosamplesummary',
+                    'wgsosummary', 'wgnote', 'wgvcfinfo', 'wgrankscore',
+                ]
+                """
+            }
+        }
+    }
+
+    test("vcf - hg38") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file("${projectDir}/tests/data/vcf/test.hg38.vcf", checkIfExists: true),
+                ]
+                input[1] = OPENCRAVAT_SETUP.out.modules_dir
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.sqlite.size() == 1 },
+                { assert process.out.sqlite[0][1] ==~ ".*/test\\.sqlite" },
+                { assert snapshot(process.out.versions).match() }
+            )
+        }
+
+    }
+
+    test("vcf - hg38 - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file("${projectDir}/tests/data/vcf/test.hg38.vcf", checkIfExists: true),
+                ]
+                input[1] = OPENCRAVAT_SETUP.out.modules_dir
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.sqlite.size() == 1 },
+                { assert process.out.sqlite[0][1] ==~ ".*/test\\.sqlite" },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+}

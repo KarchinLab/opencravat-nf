@@ -1,0 +1,47 @@
+{
+    "vcf - hg38": {
+        "content": [
+            [
+                "versions.yml:md5,feb56c3b2fbb46826280217af5857fd3"
+            ]
+        ],
+        "timestamp": "2026-03-03T12:12:07.919505578",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    },
+"vcf - hg38 - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.sqlite:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,feb56c3b2fbb46826280217af5857fd3"
+                ],
+                "sqlite": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.sqlite:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,feb56c3b2fbb46826280217af5857fd3"
+                ]
+            }
+        ],
+        "timestamp": "2026-03-03T11:09:38.735849069",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    }
+}

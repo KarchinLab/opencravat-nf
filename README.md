@@ -77,6 +77,70 @@ We thank the following people for their extensive assistance in the development 
 
 If you would like to contribute to this pipeline, please see the [contributing guidelines](.github/CONTRIBUTING.md).
 
+## Developer Information
+
+### Prerequisites
+
+The following tools are required for development:
+
+- [Nextflow](https://www.nextflow.io/docs/latest/install.html)
+- [nf-core tools](https://nf-co.re/tools/#installation)
+- [nf-test](https://www.nf-test.com/installation/)
+- [pre-commit](https://pre-commit.com/#install)
+- Docker (for running integration tests)
+
+### Running tests
+
+Tests use [nf-test](https://www.nf-test.com). Each module has stub tests (no container required) and full integration tests (requires Docker).
+
+```bash
+# Stub tests only — fast, no Docker needed
+nf-test test modules/local/opencravat/tests/main.nf.test
+nf-test test modules/local/opencravat/vcfanno/tests/main.nf.test
+
+# Full integration tests — downloads ~1 GB of OC modules on first run
+nf-test test modules/local/opencravat/tests/main.nf.test --profile docker
+nf-test test modules/local/opencravat/vcfanno/tests/main.nf.test --profile docker
+
+# Run all tests
+nf-test test --profile docker
+```
+
+### How module test data works
+
+Integration tests use an nf-test `setup` block that runs `OPENCRAVAT_SETUP` before the main process under test. This process calls `oc module install -y` inside the container to download the required OpenCRAVAT modules (hg38 genome mapper and base modules) into the Nextflow work directory, then passes the resulting directory as an input to `OPENCRAVAT` or `OPENCRAVAT_VCFANNO`.
+
+This follows the [nf-core pattern](https://nf-co.re/docs/tutorials/tests_and_test_data/nf-test_writing_tests) for modules that require reference data: upstream setup processes generate the data rather than requiring pre-installed files on the host.
+
+To add annotators to the test (e.g. to test annotation output), extend the module list passed to `OPENCRAVAT_SETUP` in the relevant `setup` block:
+
+```groovy
+setup {
+    run("OPENCRAVAT_SETUP") {
+        script "../setup/main.nf"
+        process {
+            """
+            input[0] = [
+                'hg38', 'hg38wgs',
+                // base modules ...
+                'clinvar', 'cosmic',  // add annotators here
+            ]
+            """
+        }
+    }
+}
+```
+
+### Linting
+
+```bash
+# Run all pre-commit hooks (Prettier, trailing whitespace, EOF fixer)
+pre-commit run --all-files
+
+# nf-core pipeline lint
+nf-core pipelines lint
+```
+
 ## Citations
 
 <!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->

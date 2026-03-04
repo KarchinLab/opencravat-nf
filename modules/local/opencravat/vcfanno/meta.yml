@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "opencravat/vcfanno"
+description: annotate variants from a VCF file with OpenCravat, producing an annotated gzipped VCF
+keywords:
+  - genomics
+  - genome annotation
+  - genetics
+  - genetic variation analysis
+  - variant analysis
+  - variant prioritisation
+  - variant filtering
+  - variant effect prediciton
+  - SNP annotation
+  - DNA mutation
+  - rare disease
+tools:
+  - "opencravat":
+      description: "OpenCRAVAT - variant analysis toolkit"
+      homepage: "https://github.com/KarchinLab/open-cravat/wiki"
+      documentation: "https://github.com/KarchinLab/open-cravat/wiki"
+      tool_dev_url: "https://github.com/KarchinLab/open-cravat"
+      doi: ""
+      licence: ["MIT"]
+      identifier: null
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - vcf:
+        type: file
+        description: Compressed VCF file
+        pattern: "*.vcf.gz"
+        ontologies:
+          - edam: "http://edamontology.org/format_3016" # VCF
+
+output:
+  vcf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.oc.vcf.gz":
+          type: file
+          description: Annotated variants in gzipped VCF format
+          pattern: "*.oc.vcf.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3016" # VCF
+  versions_opencravat:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "opencravat":
+          type: string
+          description: The name of the tool
+      - "oc version":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - opencravat:
+          type: string
+          description: The name of the tool
+      - oc version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@cvaske"
+maintainers:
+  - "@cvaske"
