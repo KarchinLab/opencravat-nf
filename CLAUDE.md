@@ -9,6 +9,7 @@ This is `KarchinLab/opencravat-nf`, a Nextflow DSL2 bioinformatics pipeline for 
 ## Commands
 
 ### Running the pipeline
+
 ```bash
 nextflow run KarchinLab/opencravat-nf \
   -profile docker \
@@ -18,11 +19,13 @@ nextflow run KarchinLab/opencravat-nf \
 ```
 
 With a local checkout:
+
 ```bash
 nextflow run main.nf -profile docker --input samplesheet.csv --outdir ./results
 ```
 
 ### Running tests
+
 ```bash
 # Run all tests
 nf-test test
@@ -37,6 +40,7 @@ nf-test test -profile docker
 The test profile (`-profile test`) provides all required parameters automatically — no additional params needed.
 
 ### Linting
+
 ```bash
 # Format with pre-commit hooks (Prettier, trailing whitespace, EOF fixer)
 pre-commit run --all-files
@@ -46,6 +50,7 @@ nf-core pipelines lint
 ```
 
 ### Resume a failed run
+
 ```bash
 nextflow run ... -resume
 ```
@@ -69,17 +74,17 @@ main.nf
 
 ### Key files
 
-| File | Purpose |
-|------|---------|
-| `main.nf` | Entry point; wires initialisation, main workflow, and completion |
-| `workflows/opencravat.nf` | **Where new pipeline processes should be added** |
-| `subworkflows/local/utils_nfcore_opencravat_pipeline/main.nf` | Samplesheet parsing, param validation, completion handlers |
-| `nextflow.config` | Profiles (docker/singularity/conda/etc.), resource limits, plugins |
-| `nextflow_schema.json` | All pipeline parameter definitions and validation rules |
-| `assets/schema_input.json` | Samplesheet column schema |
-| `conf/base.config` | Default process resource labels |
-| `conf/modules.config` | Per-module output publish settings |
-| `tests/default.nf.test` | Integration test using nf-test snapshot testing |
+| File                                                          | Purpose                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `main.nf`                                                     | Entry point; wires initialisation, main workflow, and completion   |
+| `workflows/opencravat.nf`                                     | **Where new pipeline processes should be added**                   |
+| `subworkflows/local/utils_nfcore_opencravat_pipeline/main.nf` | Samplesheet parsing, param validation, completion handlers         |
+| `nextflow.config`                                             | Profiles (docker/singularity/conda/etc.), resource limits, plugins |
+| `nextflow_schema.json`                                        | All pipeline parameter definitions and validation rules            |
+| `assets/schema_input.json`                                    | Samplesheet column schema                                          |
+| `conf/base.config`                                            | Default process resource labels                                    |
+| `conf/modules.config`                                         | Per-module output publish settings                                 |
+| `tests/default.nf.test`                                       | Integration test using nf-test snapshot testing                    |
 
 ### Samplesheet format
 
@@ -96,12 +101,12 @@ sample2.vcf,hg19,,
 
 ### Pipeline parameters of note
 
-| Parameter | Description |
-|-----------|-------------|
-| `--annotators` | Comma-separated OpenCRAVAT annotator list |
+| Parameter               | Description                                                           |
+| ----------------------- | --------------------------------------------------------------------- |
+| `--annotators`          | Comma-separated OpenCRAVAT annotator list                             |
 | `--annotator-lock-file` | Pin exact annotator versions (mutually exclusive with `--annotators`) |
-| `--reports` | Report formats to generate: `vcf`, `tsv`, `excel` |
-| `--vcfanno` | Fast VCF-only mode (no SQLite output); requires VCF input |
+| `--reports`             | Report formats to generate: `vcf`, `tsv`, `excel`                     |
+| `--vcfanno`             | Fast VCF-only mode (no SQLite output); requires VCF input             |
 
 ### Process resource labels (`conf/base.config`)
 
