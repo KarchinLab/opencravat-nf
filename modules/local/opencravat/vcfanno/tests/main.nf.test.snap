@@ -1,5 +1,5 @@
 {
-    "vcf_gz - hg18 - stub": {
+    "vcf_gz - hg38 - stub": {
         "content": [
             {
                 "0": [
@@ -26,7 +26,19 @@
                 ]
             }
         ],
-        "timestamp": "2026-03-02T11:18:57.999712396",
+        "timestamp": "2026-03-03T11:49:09.928648458",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    },
+"vcf_gz - hg38": {
+        "content": [
+            [
+                "versions.yml:md5,360999f7ec3f2306e0c01faafa94c0a8"
+            ]
+        ],
+        "timestamp": "2026-03-03T11:51:21.425249708",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"

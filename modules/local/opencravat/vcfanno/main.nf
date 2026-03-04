@@ -5,10 +5,11 @@ process OPENCRAVAT_VCFANNO {
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/open-cravat:2.16.0--pyhdfd78af_0':
-        'biocontainers/open-cravat:2.16.0--pyhdfd78af_0' }"
+        'docker.io/karchinlab/opencravat:2.16.0' }"
 
     input:
     tuple val(meta), path(vcf)
+    path modules_dir // optional: pre-installed OC modules directory; pass [] to use container default
 
     output:
     tuple val(meta), path("*.oc.vcf.gz"), emit: vcf
@@ -20,7 +21,9 @@ process OPENCRAVAT_VCFANNO {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def md_env = modules_dir ? "export OPENCRAVAT_MD=\$PWD/${modules_dir}" : ""
     """
+    ${md_env}
     oc vcfanno \\
         -t $task.cpus \\
         -o ${prefix}.oc.vcf.gz \\

@@ -9,15 +9,35 @@ nextflow_process {
     tag "modules_local"
     tag "opencravat_vcfanno"
 
-    test("vcf_gz - hg18") {
+    setup {
+        run("OPENCRAVAT_SETUP") {
+            script "../../../opencravat/setup/main.nf"
+            process {
+                """
+                input[0] = [
+                    'hg38', 'hg38wgs',
+                    'cravat-converter', 'vcf-converter', 'oldcravat-converter',
+                    'textreporter', 'excelreporter', 'tagsampler', 'vcfinfo',
+                    'casecontrol', 'varmeta', 'wgbase', 'wghg19', 'wgncrna',
+                    'wglollipop', 'wgndex', 'wgcircossummary',
+                    'wgcodingvsnoncodingsummary', 'wggosummary', 'wgsosamplesummary',
+                    'wgsosummary', 'wgnote', 'wgvcfinfo', 'wgrankscore',
+                ]
+                """
+            }
+        }
+    }
+
+    test("vcf_gz - hg38") {
 
         when {
             process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    file("${projectDir}/tests/data/vcf/test.vcf.gz", checkIfExists: true),
+                    file("${projectDir}/tests/data/vcf/test.hg38.vcf.gz", checkIfExists: true),
                 ]
+                input[1] = OPENCRAVAT_SETUP.out.modules_dir
                 """
             }
         }
@@ -33,7 +53,7 @@ nextflow_process {
 
     }
 
-    test("vcf_gz - hg18 - stub") {
+    test("vcf_gz - hg38 - stub") {
 
         options "-stub"
 
@@ -42,8 +62,9 @@ nextflow_process {
                 """
                 input[0] = [
                     [ id:'test' ],
-                    file("${projectDir}/tests/data/vcf/test.vcf.gz", checkIfExists: true),
+                    file("${projectDir}/tests/data/vcf/test.hg38.vcf.gz", checkIfExists: true),
                 ]
+                input[1] = OPENCRAVAT_SETUP.out.modules_dir
                 """
             }
         }
