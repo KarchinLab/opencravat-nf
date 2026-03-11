@@ -1,0 +1,29 @@
+nextflow_pipeline {
+
+    name "Test pipeline - vcfanno mode"
+    script "../main.nf"
+    tag "pipeline"
+    tag "vcfanno"
+
+    test("vcfanno - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir  = "$outputDir"
+                input   = "${projectDir}/tests/data/samplesheet_vcfanno.csv"
+                vcfanno = true
+            }
+        }
+
+        then {
+            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            assertAll(
+                { assert workflow.success },
+                { assert stable_name.any { it.contains(".oc.vcf.gz") } },
+                { assert snapshot(stable_name).match() }
+            )
+        }
+    }
+}

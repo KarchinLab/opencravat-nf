@@ -1,0 +1,17 @@
+{
+    "vcfanno - stub": {
+        "content": [
+            [
+                "opencravat",
+                "opencravat/test.hg38.vcf.oc.vcf.gz",
+                "pipeline_info",
+                "pipeline_info/opencravat_software_versions.yml"
+            ]
+        ],
+        "timestamp": "2026-03-05T13:08:01.571174373",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    }
+}

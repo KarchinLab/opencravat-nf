@@ -1,19 +1,17 @@
 {
-    "-profile test": {
+    "default - stub": {
         "content": [
-            null,
             [
+                "opencravat",
+                "opencravat/test.hg38.sqlite",
                 "pipeline_info",
                 "pipeline_info/opencravat_software_versions.yml"
-            ],
-            [
-                
             ]
         ],
+        "timestamp": "2026-03-05T13:07:45.779378602",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.3"
-        },
-        "timestamp": "2026-02-04T17:56:11.034789"
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
     }
 }

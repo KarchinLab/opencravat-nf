@@ -7,27 +7,27 @@
     "items": {
         "type": "object",
         "properties": {
-            "sample": {
+            "input": {
+                "type": "string",
+                "format": "file-path",
+                "errorMessage": "Variant file must be provided and cannot contain spaces"
+            },
+            "genome": {
+                "type": "string",
+                "enum": ["hg38", "hg19", "hg18"],
+                "errorMessage": "Genome must be one of: hg38, hg19, hg18"
+            },
+            "runname": {
                 "type": "string",
                 "pattern": "^\\S+$",
-                "errorMessage": "Sample name must be provided and cannot contain spaces",
-                "meta": ["id"]
+                "errorMessage": "Run name cannot contain spaces"
             },
-            "fastq_1": {
+            "format": {
                 "type": "string",
-                "format": "file-path",
-                "exists": true,
-                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 1 must be provided, cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
-            },
-            "fastq_2": {
-                "type": "string",
-                "format": "file-path",
-                "exists": true,
-                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+                "enum": ["vcf", "cravat", "oldcravat", "clingen", "hgvs"],
+                "errorMessage": "Format must be one of: vcf, cravat, oldcravat, clingen, hgvs"
             }
         },
-        "required": ["sample", "fastq_1"]
+        "required": ["input", "genome"]
     }
 }
