@@ -21,6 +21,7 @@ process OPENCRAVAT_SETUP {
     def modules_list = modules.join(' ')
     """
     mkdir -p oc-modules
+    oc module install-base --md oc-modules
     oc module install -y ${modules_list} --md oc-modules
 
     cat <<-END_VERSIONS > versions.yml

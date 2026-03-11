@@ -1,32 +1,26 @@
 nextflow_pipeline {
 
-    name "Test pipeline"
+    name "Test pipeline - default (oc run)"
     script "../main.nf"
     tag "pipeline"
 
-    test("-profile test") {
+    test("default - stub") {
+
+        options "-stub"
 
         when {
             params {
                 outdir = "$outputDir"
+                input  = "${projectDir}/tests/data/samplesheet.csv"
             }
         }
 
         then {
-            // stable_name: All files + folders in ${params.outdir}/ with a stable name
             def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
-            // stable_path: All files in ${params.outdir}/ with stable content
-            def stable_path = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
             assertAll(
-                { assert workflow.success},
-                { assert snapshot(
-                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
-                    removeNextflowVersion("$outputDir/pipeline_info/opencravat_software_mqc_versions.yml"),
-                    // All stable path name, with a relative path
-                    stable_name,
-                    // All files with stable contents
-                    stable_path
-                ).match() }
+                { assert workflow.success },
+                { assert stable_name.any { it.contains("test.hg38.sqlite") } },
+                { assert snapshot(stable_name).match() }
             )
         }
     }

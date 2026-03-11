@@ -125,6 +125,38 @@
                 }
             }
         },
+        "opencravat_options": {
+            "title": "OpenCRAVAT options",
+            "type": "object",
+            "fa_icon": "fas fa-dna",
+            "description": "Options for controlling OpenCRAVAT annotation.",
+            "properties": {
+                "annotators": {
+                    "type": "string",
+                    "description": "Comma-separated list of OpenCRAVAT annotators to run.",
+                    "help_text": "Specify which annotators to use, e.g. `--annotators go,mutpred2`. See https://ocstore.opencravat.org/ for available annotators.",
+                    "fa_icon": "fas fa-tags"
+                },
+                "annotator_lock_file": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Lock file pinning exact annotator versions. Mutually exclusive with --annotators.",
+                    "fa_icon": "fas fa-lock"
+                },
+                "reports": {
+                    "type": "string",
+                    "description": "Comma-separated report formats to generate (vcf, tsv, excel).",
+                    "fa_icon": "fas fa-file-export"
+                },
+                "vcfanno": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Use fast VCF-only annotation mode (no SQLite output). Requires VCF input.",
+                    "fa_icon": "fas fa-bolt"
+                }
+            }
+        },
         "generic_options": {
             "title": "Generic options",
             "type": "object",
@@ -212,6 +244,9 @@
     "allOf": [
         {
             "$ref": "#/$defs/input_output_options"
+        },
+        {
+            "$ref": "#/$defs/opencravat_options"
         },
         {
             "$ref": "#/$defs/reference_genome_options"

@@ -14,15 +14,7 @@ nextflow_process {
             script "../setup/main.nf"
             process {
                 """
-                input[0] = [
-                    'hg38', 'hg38wgs',
-                    'cravat-converter', 'vcf-converter', 'oldcravat-converter',
-                    'textreporter', 'excelreporter', 'tagsampler', 'vcfinfo',
-                    'casecontrol', 'varmeta', 'wgbase', 'wghg19', 'wgncrna',
-                    'wglollipop', 'wgndex', 'wgcircossummary',
-                    'wgcodingvsnoncodingsummary', 'wggosummary', 'wgsosamplesummary',
-                    'wgsosummary', 'wgnote', 'wgvcfinfo', 'wgrankscore',
-                ]
+                input[0] = ['hg38', 'hg38wgs']
                 """
             }
         }
