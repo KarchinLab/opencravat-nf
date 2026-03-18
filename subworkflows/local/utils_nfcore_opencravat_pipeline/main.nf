@@ -88,11 +88,10 @@ workflow PIPELINE_INITIALISATION {
         .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
         .map { row ->
             def input_file = row[0]
-            def genome     = row[1]
-            def runname    = row[2]
-            def format     = row[3]
+            def runname    = row[1]
+            def format     = row[2]
             def id = runname ?: file(input_file).baseName
-            def meta = [id: id, genome: genome]
+            def meta = [id: id]
             if (format) meta.format = format
             [ meta, file(input_file) ]
         }
@@ -161,17 +160,6 @@ def validateInputParameters() {
     if (params.annotators && params.annotator_lock_file) {
         error("--annotators and --annotator_lock_file are mutually exclusive. Please provide only one.")
     }
-}
-//
-// Get attribute from genome config file e.g. fasta
-//
-def getGenomeAttribute(attribute) {
-    if (params.genomes && params.genome && params.genomes.containsKey(params.genome)) {
-        if (params.genomes[ params.genome ].containsKey(attribute)) {
-            return params.genomes[ params.genome ][ attribute ]
-        }
-    }
-    return null
 }
 //
 // Generate methods description for MultiQC
