@@ -23,7 +23,7 @@ nextflow_pipeline {
                 { assert workflow.success },
                 { assert stable_name.any { it.contains(".oc.vcf.gz") } },
                 { assert snapshot(stable_name).match() },
-                { assert snapshot(workflow.out.versions).match() }
+                { assert snapshot(path("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match() }
             )
         }
     }
