@@ -12,7 +12,7 @@ process OPENCRAVAT_SETUP {
 
     output:
     path "oc-modules", emit: modules_dir
-    path "versions.yml", emit: versions, topic: versions
+    tuple val(task.process), val('opencravat'), eval('oc version'), emit: versions, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -23,20 +23,10 @@ process OPENCRAVAT_SETUP {
     mkdir -p oc-modules
     oc module install-base --md oc-modules
     oc module install -y ${modules_list} --md oc-modules
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        opencravat: \$(oc version)
-    END_VERSIONS
     """
 
     stub:
     """
     mkdir -p oc-modules
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        opencravat: 2.16.0
-    END_VERSIONS
     """
 }

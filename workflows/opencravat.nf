@@ -33,8 +33,6 @@ workflow OPENCRAVAT {
     ch_samplesheet // channel: [ val(meta), path(input) ]
     main:
 
-    ch_versions = channel.empty()
-
     //
     // Build the list of OC modules to install
     //
@@ -67,14 +65,8 @@ workflow OPENCRAVAT {
     //
     // Collate and save software versions
     //
-    def topic_versions = Channel.topic("versions")
+    Channel.topic("versions")
         .distinct()
-        .branch { entry ->
-            versions_file: entry instanceof Path
-            versions_tuple: true
-        }
-
-    def topic_versions_string = topic_versions.versions_tuple
         .map { process, tool, version ->
             [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ]
         }
@@ -83,9 +75,7 @@ workflow OPENCRAVAT {
             tool_versions.unique().sort()
             "${process}:\n${tool_versions.join('\n')}"
         }
-
-    softwareVersionsToYAML(ch_versions.mix(topic_versions.versions_file))
-        .mix(topic_versions_string)
+        .mix(softwareVersionsToYAML(Channel.empty()))
         .collectFile(
             storeDir: "${params.outdir}/pipeline_info",
             name:  'opencravat_software_'  + 'versions.yml',
@@ -95,7 +85,7 @@ workflow OPENCRAVAT {
 
 
     emit:
-    versions       = ch_versions                 // channel: [ path(versions.yml) ]
+    versions       = ch_collated_versions        // channel: [ path(versions.yml) ]
 
 }
 
