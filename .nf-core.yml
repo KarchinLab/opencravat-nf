@@ -20,6 +20,8 @@ lint:
     - manifest.homePage
   multiqc_config: false
   files_exist:
+    - conf/igenomes.config
+    - conf/igenomes_ignored.config
     - assets/multiqc_config.yml
     - CODE_OF_CONDUCT.md
     - assets/nf-core-opencravat_logo_light.png
