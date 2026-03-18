@@ -20,7 +20,8 @@ nextflow_pipeline {
             assertAll(
                 { assert workflow.success },
                 { assert stable_name.any { it.contains("test.hg38.sqlite") } },
-                { assert snapshot(stable_name).match() }
+                { assert snapshot(stable_name).match() },
+                { assert snapshot(workflow.out.versions).match() }
             )
         }
     }

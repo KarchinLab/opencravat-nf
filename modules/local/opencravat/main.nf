@@ -31,7 +31,7 @@ process OPENCRAVAT {
 
     output:
     tuple val(meta), path("*.sqlite"), emit: sqlite
-    path "versions.yml", emit: versions, topic: versions
+    tuple val(task.process), val('opencravat'), eval('oc version'), emit: versions, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -47,11 +47,6 @@ process OPENCRAVAT {
         --mp $task.cpus \\
         -n ${prefix} \\
         $vcf
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        opencravat: \$(oc version)
-    END_VERSIONS
     """
 
     stub:
@@ -59,10 +54,5 @@ process OPENCRAVAT {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.sqlite
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        opencravat: 2.16.0
-    END_VERSIONS
     """
 }
