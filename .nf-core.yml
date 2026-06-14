@@ -30,6 +30,10 @@ lint:
     - .github/ISSUE_TEMPLATE/config.yml
     - .github/workflows/awstest.yml
     - .github/workflows/awsfulltest.yml
+    - .github/workflows/branch.yml
+    - .github/actions/get-shards/action.yml
+    - .github/actions/nf-test/action.yml
+  actions_nf_test: false
 
 template:
   org: KarchinLab
