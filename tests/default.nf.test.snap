@@ -8,7 +8,32 @@
                 "pipeline_info/opencravat_software_versions.yml"
             ]
         ],
-        "timestamp": "2026-03-05T13:07:45.779378602",
+        "timestamp": "2026-06-13T10:21:45.698074644",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    },
+    "default - stub - files": {
+        "content": [
+            [
+                "opencravat",
+                "opencravat/test.hg38.sqlite",
+                "pipeline_info",
+                "pipeline_info/opencravat_software_versions.yml"
+            ]
+        ],
+        "timestamp": "2026-06-13T10:31:07.174971962",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    },
+    "default - stub - versions": {
+        "content": [
+            "opencravat_software_versions.yml:md5,0efc509da89dc14d4c113051959d0841"
+        ],
+        "timestamp": "2026-06-13T10:31:07.179693364",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"

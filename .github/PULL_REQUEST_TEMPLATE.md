@@ -12,7 +12,7 @@ Please fill in the appropriate checklist below (delete whatever is not relevant)
 - [ ] If you've fixed a bug or added code that should be tested, add tests!
 - [ ] Make sure your code lints (`nf-core pipelines lint`).
 - [ ] If you've changed the modules, run the tests as described in the README.md
-- [ ] Ensure the test suite passes (`nextflow run . -profile test,docker --outdir <OUTDIR>`).
+- [ ] Ensure the test suite passes (`nf-test test --profile docker`).
 - [ ] Check for unexpected warnings in debug mode (`nextflow run . -profile debug,test,docker --outdir <OUTDIR>`).
 - [ ] Usage Documentation in `docs/usage.md` is updated.
 - [ ] Output Documentation in `docs/output.md` is updated.

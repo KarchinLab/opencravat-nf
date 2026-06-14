@@ -37,7 +37,7 @@ workflow OPENCRAVAT {
     // Build the list of OC modules to install
     //
     def ch_oc_modules = ch_samplesheet
-        .map { meta, _input -> genomeModules(meta.genome) }
+        .map { meta, _input -> genomeModules(meta.genome ?: params.genome) }
         .flatten()
         .unique()
         .mix(
