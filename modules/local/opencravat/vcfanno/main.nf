@@ -4,8 +4,8 @@ process OPENCRAVAT_VCFANNO {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/open-cravat:2.16.0--pyhdfd78af_0':
-        'docker.io/karchinlab/opencravat:2.16.0' }"
+        'https://depot.galaxyproject.org/singularity/open-cravat:3.1.1--pyhdfd78af_0':
+        'docker.io/karchinlab/opencravat:3.1.1' }"
 
     input:
     tuple val(meta), path(vcf)

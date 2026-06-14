@@ -11,7 +11,11 @@
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,360999f7ec3f2306e0c01faafa94c0a8"
+                    [
+                        "OPENCRAVAT_VCFANNO",
+                        "opencravat",
+                        "3.1.1"
+                    ]
                 ],
                 "vcf": [
                     [
@@ -22,23 +26,31 @@
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,360999f7ec3f2306e0c01faafa94c0a8"
+                    [
+                        "OPENCRAVAT_VCFANNO",
+                        "opencravat",
+                        "3.1.1"
+                    ]
                 ]
             }
         ],
-        "timestamp": "2026-03-03T11:49:09.928648458",
+        "timestamp": "2026-03-24T22:38:23.630360097",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"
         }
     },
-"vcf_gz - hg38": {
+    "vcf_gz - hg38": {
         "content": [
             [
-                "versions.yml:md5,360999f7ec3f2306e0c01faafa94c0a8"
+                [
+                    "OPENCRAVAT_VCFANNO",
+                    "opencravat",
+                    "3.1.1"
+                ]
             ]
         ],
-        "timestamp": "2026-03-03T11:51:21.425249708",
+        "timestamp": "2026-03-24T22:38:15.723611502",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"

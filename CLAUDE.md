@@ -34,7 +34,7 @@ nf-test test
 nf-test test tests/default.nf.test
 
 # Run with specific profile
-nf-test test -profile docker
+nf-test test --profile docker
 ```
 
 The test profile (`-profile test`) provides all required parameters automatically — no additional params needed.

@@ -16,9 +16,9 @@
 
 **KarchinLab/opencravat-nf** is a bioinformatics pipeline that analyses and annotates human genome variants
 
-Input data should have variants in VCF format, as well as a [list of annotators](https://ocstore.opencravat.org/) to run.
-The pipeline will download reference data and the selected annotators, annotate each variant, and output a new VCF report of
-the variants.
+Input data can be in VCF, CRAVAT, HGVS, or ClinGen format, along with a [list of annotators](https://ocstore.opencravat.org/) to run.
+The pipeline will download reference data and the selected annotators, annotate each variant, and output a SQLite database of results.
+Reports in VCF, TSV, or Excel format can be generated with the `--reports` option.
 
 <!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
      workflows use the "tube map" design for that. See https://nf-co.re/docs/guidelines/graphic_design/workflow_diagrams#examples for examples.   -->
@@ -34,11 +34,13 @@ First, prepare a samplesheet listing your input files. Each input file will be r
 `samplesheet.csv`:
 
 ```csv
-input,genome
-sample1.vcf,hg38
-cohortA.vcf,hg38
-sample2.tsv,hg19
+input,genome,runname,format
+sample1.vcf,hg38,,
+cohortA.vcf,hg38,cohort_run,
+sample2.vcf,hg19,,vcf
 ```
+
+The `genome` column specifies the assembly (`hg38`, `hg19`, or `hg18`; defaults to `hg38` via `--genome`). `runname` and `format` are optional — `format` can be `vcf`, `cravat`, `oldcravat`, `clingen`, or `hgvs`.
 
 Now, you can run the pipeline using:
 
@@ -57,9 +59,9 @@ nextflow run KarchinLab/opencravat-nf \
 
 ## Pipeline Output
 
-Each input variant file will result in a SQLite file with analysis and annotations. This sqlite file can be viewed by uploading to the [OpenCravat Server](https://run.opencravat.org/server/nocache/login.html), or viewed in a local web GUI with `oc gui`.
+Each input variant file results in a SQLite file with analysis and annotations. This SQLite file can be viewed by uploading to the [OpenCRAVAT Server](https://run.opencravat.org/server/nocache/login.html), or in a local web GUI with `oc gui`.
 
-Reports in vcf, tsv, or Excel can be generated with the `--reports` option. Additionally, there's a `--vcfanno` mode that accepts only vcf and outputs vcf, but which is able to produce much faster than the full SQLite output.
+Reports in VCF, TSV, or Excel format can be generated with the `--reports` option. The `--vcfanno` mode accepts only VCF input and outputs annotated VCF directly, skipping the SQLite step for much faster runtimes.
 
 To see the results of an example test run with a full size dataset refer to the [output](docs/output.md) documentation.
 
