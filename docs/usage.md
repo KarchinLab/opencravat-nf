@@ -8,7 +8,7 @@
 
 ## Samplesheet input
 
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with a header row as shown in the examples below.
 
 ```bash
 --input '[path to samplesheet file]'
@@ -16,20 +16,21 @@ You will need to create a samplesheet with information about the samples you wou
 
 ### Full samplesheet
 
-The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 2 columns to match those defined in the table below.
+Only `input` is required; all other columns are optional.
 
 ```csv title="samplesheet.csv"
 input,genome,runname,format
-sample1.vcf.gz,hg38,oc_sample_1
-sample2.vcf.gz,hg38,oc_sample2
+sample1.vcf.gz,hg38,,
+sample2.vcf.gz,hg38,oc_sample2,
+sample3.hgvs.txt,hg19,sample3,hgvs
 ```
 
-| Column    | Description                                                                |
-| --------- | -------------------------------------------------------------------------- |
-| `input`   | Input file name. This can be in vcf,                                       |
-| `genome`  | Reference genome used for coordinates. Must be one of `hg38,hg19,hg18`     |
-| `runname` | (Optional) Output name                                                     |
-| `format`  | (Optional) File format. Must be one of `oldcravat,vcf,cravat,clingen,hgvs` |
+| Column    | Description                                                                                     |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| `input`   | (Required) Input variant file. Supported formats: VCF, CRAVAT, HGVS, ClinGen, old CRAVAT.       |
+| `genome`  | Reference genome assembly. Must be one of `hg38`, `hg19`, `hg18`. Defaults to `--genome` param. |
+| `runname` | (Optional) Output file base name.                                                               |
+| `format`  | (Optional) File format. Must be one of `vcf`, `cravat`, `oldcravat`, `clingen`, `hgvs`.         |
 
 ### Additional options
 
@@ -40,47 +41,45 @@ sample2.vcf.gz,hg38,oc_sample2
 | --reports             | comma separated list of reports to generate from sqlite                                                                                         |
 | --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                      |
 
-OpenCravat run options not available in the pipeline:
+OpenCRAVAT run options not available in the pipeline:
 
-| Option                 | Reason                                        |
-| ---------------------- | --------------------------------------------- |
-| -A ANNOTATORS_REPLACE  | doesn't make sense with our module dire setup |
-| -e EXCLUDES            | skipping packages too                         |
-| -d OUTPUT_DIR          | nextflow constraints this                     |
-| --startat              | fixed pipeline for nextflow                   |
-| --endat                | fixed pipeline for nextflow                   |
-| --skip                 | fixed pipeline for nextflow                   |
-| -c CONF                | extra complication for nextflow               |
-| --cs CONFS             | extra complication for nextflow               |
-| -v                     | no need in nextflow                           |
-| -x                     | no need in nextflow                           |
-| --newlog               | no need in nextflow                           |
-| --note NOTE            | no need in nextflow                           |
-| --mp                   | add this later as a run option                |
-| --temp-files           | no need for nextflow                          |
-| --writeadmindb         | no need for nextflow                          |
-| --jobid JOBID          | no need for nextflow                          |
-| --version              | no need for nextflow                          |
-| --separatesample       | TODO: get feedback on exclusion               |
-| --primary-transcript   | too complicated? TODO: get feedback           |
-| --cleanrun             | no need for nextflow                          |
-| --do-not-change-status | no need for nextflow                          |
-| --module-option        | too complex?                                  |
-| --system-option        | too complex?                                  |
-| --user-email           | TODO: get feedback on how to handle this      |
-| --user-email-opt-out   | TODO: get feedback on how to handle this      |
-| --silent               | no need in nextflow                           |
-| --concise-report       | no need in nextflow                           |
-| --package              | too complicated?                              |
-| --filtersql            | too complicated?                              |
-| --includesample        | too complicated?                              |
-| --excludesample        | too complicated?                              |
-| -f FILTERPATH          | too complicated? TODO: get feedback           |
-| --md MD                | no need for nextflow                          |
-| -m MAPPER_NAME         | TODO: get feedback. not many of these?        |
-| -p POSTAGGREGATORS     | TODO: get feedback. not many of these?        |
-
-An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline. <!-- TODO update this -->
+| Option                 | Reason                                             |
+| ---------------------- | -------------------------------------------------- |
+| -A ANNOTATORS_REPLACE  | doesn't make sense with our module directory setup |
+| -e EXCLUDES            | skipping packages too                              |
+| -d OUTPUT_DIR          | nextflow constraints this                          |
+| --startat              | fixed pipeline for nextflow                        |
+| --endat                | fixed pipeline for nextflow                        |
+| --skip                 | fixed pipeline for nextflow                        |
+| -c CONF                | extra complication for nextflow                    |
+| --cs CONFS             | extra complication for nextflow                    |
+| -v                     | no need in nextflow                                |
+| -x                     | no need in nextflow                                |
+| --newlog               | no need in nextflow                                |
+| --note NOTE            | no need in nextflow                                |
+| --mp                   | add this later as a run option                     |
+| --temp-files           | no need for nextflow                               |
+| --writeadmindb         | no need for nextflow                               |
+| --jobid JOBID          | no need for nextflow                               |
+| --version              | no need for nextflow                               |
+| --separatesample       | TODO: get feedback on exclusion                    |
+| --primary-transcript   | too complicated? TODO: get feedback                |
+| --cleanrun             | no need for nextflow                               |
+| --do-not-change-status | no need for nextflow                               |
+| --module-option        | too complex?                                       |
+| --system-option        | too complex?                                       |
+| --user-email           | TODO: get feedback on how to handle this           |
+| --user-email-opt-out   | TODO: get feedback on how to handle this           |
+| --silent               | no need in nextflow                                |
+| --concise-report       | no need in nextflow                                |
+| --package              | too complicated?                                   |
+| --filtersql            | too complicated?                                   |
+| --includesample        | too complicated?                                   |
+| --excludesample        | too complicated?                                   |
+| -f FILTERPATH          | too complicated? TODO: get feedback                |
+| --md MD                | no need for nextflow                               |
+| -m MAPPER_NAME         | TODO: get feedback. not many of these?             |
+| -p POSTAGGREGATORS     | TODO: get feedback. not many of these?             |
 
 ## Running the pipeline
 

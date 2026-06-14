@@ -87,10 +87,12 @@ workflow PIPELINE_INITIALISATION {
         .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
         .map { row ->
             def input_file = row[0]
-            def runname    = row[1]
-            def format     = row[2]
+            def genome     = row[1]
+            def runname    = row[2]
+            def format     = row[3]
             def id = runname ?: file(input_file).baseName
             def meta = [id: id]
+            if (genome) meta.genome = genome
             if (format) meta.format = format
             [ meta, file(input_file) ]
         }
