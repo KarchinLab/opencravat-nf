@@ -30,7 +30,10 @@ process OPENCRAVAT {
     path modules_dir // optional: pre-installed OC modules directory; pass [] to use container default
 
     output:
-    tuple val(meta), path("*.sqlite"), emit: sqlite
+    tuple val(meta), path("*.sqlite"),      emit: sqlite
+    tuple val(meta), path("*.variant.tsv"), optional: true, emit: tsv_reports
+    tuple val(meta), path("*.vcf"),         optional: true, emit: vcf_reports
+    tuple val(meta), path("*.xlsx"),        optional: true, emit: excel_reports
     tuple val(task.process), val('opencravat'), eval('oc version'), emit: versions, topic: versions
 
     when:
