@@ -2,13 +2,40 @@
     "default - stub - files": {
         "content": [
             [
+                [
+                    [
+                        [
+                            "environment.yml:md5,633fe101cecd23f319c3d917502168e8",
+                            "main.nf:md5,84a3c7e73a8488eebbdaa8f0ba17461c",
+                            "meta.yml:md5,c7b3d64b7552cd303b00e6512f5d4706",
+                            [
+                                "main.nf:md5,acd7b070be359fbe45528dcb2eecb123"
+                            ],
+                            [
+                                "main.nf.test:md5,1e6dc945366a8412aa29d09b2120c40b",
+                                "main.nf.test.snap:md5,09adbed797dbd7d86061a2b29565b69f",
+                                "nextflow.config:md5,3a2f7d1400cae18218332904201a297e"
+                            ],
+                            [
+                                "environment.yml:md5,8097612a75a9f52545fbc16c0a37cdf9",
+                                "main.nf:md5,80a37899b20e4e3dc9116f1c1ad5c07a",
+                                "meta.yml:md5,30f3c4f728bf69ff467d4061c53fb9aa",
+                                [
+                                    "main.nf.test:md5,c97b7df9e6c8f07dbdf15ad13c09205b",
+                                    "main.nf.test.snap:md5,a6a8577248d5e6dfeafc526a49c38cd2",
+                                    "nextflow.config:md5,954e16e5471d1956ea10a0ccd80dcba4"
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
                 "opencravat",
                 "opencravat/test.hg38.sqlite",
                 "pipeline_info",
                 "pipeline_info/opencravat_software_versions.yml"
             ]
         ],
-        "timestamp": "2026-06-13T10:31:07.174971962",
+        "timestamp": "2026-06-22T11:10:21.487582847",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "25.10.4"

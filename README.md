@@ -89,6 +89,10 @@ Reports in VCF, TSV, or Excel format can be generated with the `--reports` optio
 
 To see the results of an example test run with a full size dataset refer to the [output](docs/output.md) documentation.
 
+## Managing the OpenCRAVAT modules directory
+
+The pipeline can reuse an existing OpenCRAVAT modules directory across runs and optionally save a newly built one for future use. See [docs/usage.md](docs/usage.md#managing-the-opencravat-modules-directory) for full details and disk space guidance.
+
 ## Credits
 
 KarchinLab/opencravat-nf was originally written by Charles Vaske.

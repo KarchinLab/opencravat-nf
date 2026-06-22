@@ -41,6 +41,8 @@ sample3.hgvs.txt,hg19,sample3,hgvs
 | --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                  |
 | --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                      |
 | --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                      |
+| --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                           |
+| --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                              |
 
 ## Using nf-core/sarek output
 
@@ -141,6 +143,57 @@ oncoanalyser uses short assembly version names. Translate manually with `--genom
 - `meta.id` is derived from the tumor DNA id in the filename (`<tumor_dna_id>.purple.somatic.vcf.gz`), not the group/directory id.
 - OpenCRAVAT cancer annotators (e.g. COSMIC, ClinVar) are particularly valuable for this somatic use case.
 - All samples use the single genome given by `--genome`.
+
+## Managing the OpenCRAVAT modules directory
+
+OpenCRAVAT annotators and genome mappers are stored in a modules directory that can reach several gigabytes. The pipeline gives you full control over where this directory comes from and whether it is kept after a run.
+
+### How it works
+
+By default, the pipeline downloads a fresh modules directory into the Nextflow work directory for each run and discards it when the work directory is cleaned up. Use `--modules_dir` and `--save_modules_dir` to change this behaviour.
+
+| Scenario                                                | Parameters                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| No existing directory, discard after run (default)      | _(none)_                                                                       |
+| No existing directory, save for future reuse            | `--save_modules_dir`                                                           |
+| Existing directory has all needed annotators            | `--modules_dir /path/to/modules`                                               |
+| Existing directory, add new annotators (discard result) | `--modules_dir /path/to/modules --annotators new_annotator`                    |
+| Existing directory, add new annotators, save result     | `--modules_dir /path/to/modules --annotators new_annotator --save_modules_dir` |
+
+When `--save_modules_dir` is set, the modules directory is written to `<outdir>/modules/`.
+
+### Using a lock file with an existing directory
+
+`--annotator_lock_file` can be combined with `--modules_dir`. The pipeline will copy the existing directory and then install the locked annotator versions on top of it. This is useful when you want a reproducible, pinned set of annotators but already have a base directory with genome mappers and other large modules pre-installed.
+
+> [!IMPORTANT]
+> This combination **creates a full copy** of the existing modules directory in the Nextflow work directory before installing. For large directories this temporarily doubles the disk usage. If this is a concern, set `--publish_dir_mode link` (requires work directory and output directory to be on the same filesystem) to avoid duplicating data when saving the result.
+
+### Disk space guidance
+
+The modules directory is always assembled in the Nextflow work directory first, then published to `<outdir>/modules/` if `--save_modules_dir` is set. This means you need enough disk space for the work copy plus the saved copy unless you use `--publish_dir_mode link` (hard links, same filesystem) or `--publish_dir_mode move` (no duplication, but breaks `-resume`).
+
+The recommended workflow for shared or HPC environments is to build the directory once:
+
+```bash
+nextflow run KarchinLab/opencravat-nf \
+  -profile docker \
+  --input samplesheet.csv \
+  --annotators go,mutpred2 \
+  --save_modules_dir \
+  --publish_dir_mode link \
+  --outdir ./results
+```
+
+Then reuse it on subsequent runs:
+
+```bash
+nextflow run KarchinLab/opencravat-nf \
+  -profile docker \
+  --input samplesheet.csv \
+  --modules_dir ./results/modules \
+  --outdir ./results2
+```
 
 OpenCRAVAT run options not available in the pipeline:
 
