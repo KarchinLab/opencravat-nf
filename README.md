@@ -44,8 +44,6 @@ The `genome` column specifies the assembly (`hg38`, `hg19`, or `hg18`; defaults 
 
 Now, you can run the pipeline using:
 
-<!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->
-
 ```bash
 nextflow run KarchinLab/opencravat-nf \
    -profile <docker/singularity/.../institute> \
@@ -53,6 +51,32 @@ nextflow run KarchinLab/opencravat-nf \
    --annotators go,mutpred2 \
    --outdir <OUTDIR>
 ```
+
+### Using nf-core/sarek output
+
+If you have run [nf-core/sarek](https://nf-co.re/sarek) for variant calling, you can pass its `variantcalled.csv` output directly as `--input` by setting `--input_format sarek`. You must also specify `--genome` explicitly, since sarek uses different assembly names (e.g. `GATK.GRCh38`) from opencravat-nf (`hg38`).
+
+```bash
+# Step 1 — run sarek
+nextflow run nf-core/sarek \
+   --input fastq_samplesheet.csv \
+   --outdir sarek_out \
+   --genome GATK.GRCh38 \
+   --tools haplotypecaller \
+   -profile docker
+
+# Step 2 — annotate with opencravat-nf
+nextflow run KarchinLab/opencravat-nf \
+   --input sarek_out/csv/variantcalled.csv \
+   --input_format sarek \
+   --genome hg38 \
+   --annotators go,clinvar \
+   --reports tsv \
+   --outdir oc_out \
+   -profile docker
+```
+
+See [docs/usage.md](docs/usage.md) for full details on the sarek input format.
 
 > [!WARNING]
 > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).

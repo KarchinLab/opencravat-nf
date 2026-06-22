@@ -83,20 +83,47 @@ workflow PIPELINE_INITIALISATION {
     // Create channel from input file provided through params.input
     //
 
-    channel
-        .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
-        .map { row ->
-            def input_file = row[0]
-            def genome     = row[1]
-            def runname    = row[2]
-            def format     = row[3]
-            def id = runname ?: file(input_file).baseName
-            def meta = [id: id]
-            if (genome) meta.genome = genome
-            if (format) meta.format = format
-            [ meta, file(input_file) ]
-        }
-        .set { ch_samplesheet }
+    if (params.input_format == 'sarek') {
+        // sarek writes VCF paths as "${params.outdir}/variant_calling/..." (the raw
+        // outdir string from the sarek run, which may be relative or absolute). The CSV
+        // lives at "${params.outdir}/csv/variantcalled.csv", so both paths share the same
+        // outdir prefix. We recover the absolute outdir via file(params.input).parent.parent,
+        // then strip the outdir prefix from the VCF path by finding "/variant_calling/"
+        // and resolving the remainder against abs_outdir.
+        def abs_outdir = file(params.input).toAbsolutePath().normalize().parent.parent
+        channel
+            .fromPath(params.input)
+            .splitCsv(header: true)
+            .map { row ->
+                def id = (row.patient == row.sample) ? row.sample : "${row.patient}_${row.sample}"
+                def vcf
+                if (row.vcf.startsWith('/') || row.vcf.contains('://')) {
+                    vcf = file(row.vcf, checkIfExists: true)
+                } else {
+                    def idx = row.vcf.indexOf('/variant_calling/')
+                    if (idx < 0) error "Cannot resolve sarek VCF path (no '/variant_calling/' component): ${row.vcf}"
+                    vcf = file(abs_outdir.resolve(row.vcf.substring(idx + 1)), checkIfExists: true)
+                }
+                def meta = [id: id, format: 'vcf']
+                [ meta, vcf ]
+            }
+            .set { ch_samplesheet }
+    } else {
+        channel
+            .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
+            .map { row ->
+                def input_file = row[0]
+                def genome     = row[1]
+                def runname    = row[2]
+                def format     = row[3]
+                def id = runname ?: file(input_file).baseName
+                def meta = [id: id]
+                if (genome) meta.genome = genome
+                if (format) meta.format = format
+                [ meta, file(input_file) ]
+            }
+            .set { ch_samplesheet }
+    }
 
     emit:
     samplesheet = ch_samplesheet

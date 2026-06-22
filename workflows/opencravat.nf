@@ -36,6 +36,10 @@ workflow OPENCRAVAT {
     //
     // Build the list of OC modules to install
     //
+    def reporterModules = params.reports && !params.vcfanno
+        ? params.reports.tokenize(',').collect { "${it}reporter" }
+        : []
+
     def ch_oc_modules = ch_samplesheet
         .map { meta, _input -> genomeModules(meta.genome ?: params.genome) }
         .flatten()
@@ -43,6 +47,11 @@ workflow OPENCRAVAT {
         .mix(
             params.annotators
                 ? Channel.fromList(params.annotators.tokenize(','))
+                : Channel.empty()
+        )
+        .mix(
+            reporterModules
+                ? Channel.fromList(reporterModules)
                 : Channel.empty()
         )
         .unique()

@@ -16,12 +16,18 @@
                     "type": "string",
                     "format": "file-path",
                     "exists": true,
-                    "schema": "assets/schema_input.json",
                     "mimetype": "text/csv",
                     "pattern": "^\\S+\\.csv$",
                     "description": "Path to comma-separated file containing information about the samples in the experiment.",
-                    "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row.",
+                    "help_text": "You will need to create a sample sheet with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row. When using --input_format sarek, provide the <outdir>/csv/variantcalled.csv produced by nf-core/sarek instead.",
                     "fa_icon": "fas fa-file-csv"
+                },
+                "input_format": {
+                    "type": "string",
+                    "enum": ["sarek"],
+                    "description": "Input samplesheet format. Use 'sarek' to accept a variantcalled.csv produced by nf-core/sarek.",
+                    "help_text": "When set to 'sarek', the pipeline accepts the variantcalled.csv file written by nf-core/sarek after variant calling (columns: patient,sample,variantcaller,vcf). The --genome parameter must be set explicitly since sarek's genome names (e.g. GATK.GRCh38) differ from opencravat-nf's (e.g. hg38).",
+                    "fa_icon": "fas fa-file-import"
                 },
                 "outdir": {
                     "type": "string",
