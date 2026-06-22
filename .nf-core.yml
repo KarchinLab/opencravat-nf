@@ -35,6 +35,7 @@ lint:
     - .github/actions/get-shards/action.yml
     - .github/actions/nf-test/action.yml
   actions_nf_test: false
+  included_configs: false
 
 template:
   org: KarchinLab
