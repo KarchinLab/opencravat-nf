@@ -83,20 +83,32 @@ workflow PIPELINE_INITIALISATION {
     // Create channel from input file provided through params.input
     //
 
-    channel
-        .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
-        .map { row ->
-            def input_file = row[0]
-            def genome     = row[1]
-            def runname    = row[2]
-            def format     = row[3]
-            def id = runname ?: file(input_file).baseName
-            def meta = [id: id]
-            if (genome) meta.genome = genome
-            if (format) meta.format = format
-            [ meta, file(input_file) ]
-        }
-        .set { ch_samplesheet }
+    if (params.input_format == 'sarek') {
+        channel
+            .fromPath(params.input)
+            .splitCsv(header: true)
+            .map { row ->
+                def id = (row.patient == row.sample) ? row.sample : "${row.patient}_${row.sample}"
+                def meta = [id: id, format: 'vcf']
+                [ meta, file(row.vcf) ]
+            }
+            .set { ch_samplesheet }
+    } else {
+        channel
+            .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
+            .map { row ->
+                def input_file = row[0]
+                def genome     = row[1]
+                def runname    = row[2]
+                def format     = row[3]
+                def id = runname ?: file(input_file).baseName
+                def meta = [id: id]
+                if (genome) meta.genome = genome
+                if (format) meta.format = format
+                [ meta, file(input_file) ]
+            }
+            .set { ch_samplesheet }
+    }
 
     emit:
     samplesheet = ch_samplesheet
