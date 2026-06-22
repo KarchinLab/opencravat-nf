@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "opencravat_setup"
+description: Install OpenCRAVAT base modules and annotators into a local modules directory
+keywords:
+  - genomics
+  - genome annotation
+  - variant analysis
+  - opencravat
+tools:
+  - "opencravat":
+      description: "OpenCRAVAT - variant analysis toolkit"
+      homepage: "https://github.com/KarchinLab/open-cravat/wiki"
+      documentation: "https://github.com/KarchinLab/open-cravat/wiki"
+      tool_dev_url: "https://github.com/KarchinLab/open-cravat"
+      doi: ""
+      licence: ["MIT"]
+      identifier: null
+
+input:
+  - - modules:
+        type: list
+        description: List of OpenCRAVAT annotator module names to install
+
+output:
+  - modules_dir:
+      - - "oc-modules":
+            type: directory
+            description: Directory containing installed OpenCRAVAT modules
+            pattern: "oc-modules"
+  - versions:
+      - - task.process:
+            type: string
+            description: The name of the process
+        - "opencravat":
+            type: string
+            description: The name of the tool
+        - "oc version":
+            type: eval
+            description: The expression to obtain the version of the tool
+
+authors:
+  - "@cvaske"
+maintainers:
+  - "@cvaske"
