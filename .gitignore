@@ -7,6 +7,4 @@ testing/
 testing*
 *.pyc
 null/
-.nf-test/
-tests/oc-modules/
-.nf-test.log
+.lineage/

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "PIPELINE_INITIALISATION"
+description: Subworkflow with utility functions specific to the KarchinLab/opencravat-nf pipeline
+keywords:
+  - utility
+  - pipeline
+  - initialise
+  - version
+components:
+  - utils_nfschema_plugin
+  - utils_nfcore_pipeline
+  - utils_nextflow_pipeline
+  - completionemail
+  - completionsummary
+input:
+  - version:
+      type: boolean
+      description: Display version and exit
+  - validate_params:
+      type: boolean
+      description: Validate parameters against the schema at runtime
+  - monochrome_logs:
+      type: boolean
+      description: Do not use coloured log outputs
+output:
+  - samplesheet:
+      type: channel
+      description: Channel of validated samplesheet entries
+authors:
+  - "@cvaske"
+maintainers:
+  - "@cvaske"
