@@ -38,8 +38,48 @@ sample3.hgvs.txt,hg19,sample3,hgvs
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules |
 | --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                            |
-| --reports             | comma separated list of reports to generate from sqlite                                                                                         |
+| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                  |
 | --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                      |
+| --input_format        | set to `sarek` to accept a `variantcalled.csv` produced by nf-core/sarek (see below)                                                            |
+
+## Using nf-core/sarek output
+
+[nf-core/sarek](https://nf-co.re/sarek) writes a `variantcalled.csv` file to `<outdir>/csv/` after variant calling. You can pass this file directly to opencravat-nf using `--input_format sarek`, skipping the need to write a separate samplesheet.
+
+```bash
+nextflow run KarchinLab/opencravat-nf \
+   --input sarek_out/csv/variantcalled.csv \
+   --input_format sarek \
+   --genome hg38 \
+   --annotators go,clinvar \
+   --reports tsv \
+   --outdir oc_out \
+   -profile docker
+```
+
+### Genome name translation
+
+Sarek uses iGenomes assembly names (e.g. `GATK.GRCh38`, `GRCh37`) while opencravat-nf uses OpenCRAVAT assembly names. You must translate manually with `--genome`:
+
+| Sarek `--genome` | opencravat-nf `--genome` |
+| ---------------- | ------------------------ |
+| `GATK.GRCh38`    | `hg38`                   |
+| `GRCh37`         | `hg19`                   |
+
+### What sarek's CSV looks like
+
+Sarek writes VCF paths in the CSV relative to the directory from which sarek was launched, not relative to the CSV file itself:
+
+```csv
+patient,sample,variantcaller,vcf
+HG002,HG002,haplotypecaller,sarek_out/variant_calling/haplotypecaller/HG002/HG002.haplotypecaller.filtered.vcf.gz
+```
+
+opencravat-nf resolves these paths automatically regardless of whether `--outdir` was a relative path, a nested path, or an absolute path. Absolute paths and cloud URIs (e.g. `s3://`) are passed through unchanged.
+
+### Per-sample genome assignment
+
+In sarek mode, all samples use the genome specified by `--genome`. There is no per-sample genome column in sarek's CSV. If you have a mixed-genome run (unusual), use the standard opencravat-nf samplesheet instead.
 
 OpenCRAVAT run options not available in the pipeline:
 

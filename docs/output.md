@@ -23,7 +23,10 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - `opencravat/`
   - `<runname>.sqlite` _(default mode)_ — SQLite database containing all annotation results. Can be explored via the [OpenCRAVAT web GUI](https://run.opencravat.org) or a local `oc gui` server.
   - `<runname>.<genome>.vcf.oc.vcf.gz` _(`--vcfanno` mode)_ — Annotated VCF file. Produced instead of SQLite when `--vcfanno` is specified.
-  - Additional report files (e.g. `<runname>.tsv`, `<runname>.xlsx`, `<runname>.vcf`) are generated when `--reports` is specified.
+  - `<runname>.variant.tsv` — Variant-level TSV report. Generated when `--reports tsv` is specified.
+  - `<runname>.vcf` — Annotated VCF report. Generated when `--reports vcf` is specified.
+  - `<runname>.xlsx` — Excel report. Generated when `--reports excel` is specified.
+  - Multiple report types can be requested at once: `--reports tsv,vcf,excel`.
 
 </details>
 
