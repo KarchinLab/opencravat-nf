@@ -108,6 +108,26 @@ workflow PIPELINE_INITIALISATION {
                 [ meta, vcf ]
             }
             .set { ch_samplesheet }
+    } else if (params.input_format == 'raredisease') {
+        // nf-core/raredisease writes one case-level (joint-genotyped) SNV VCF per
+        // case at call_snv/genome/<case_id>_snv.vcf.gz. --input is the outdir.
+        channel
+            .fromPath("${params.input}/call_snv/genome/*_snv.vcf.gz", checkIfExists: true)
+            .map { vcf ->
+                def case_id = vcf.name.replaceAll('_snv\\.vcf\\.gz$', '')
+                [ [id: case_id, format: 'vcf'], vcf ]
+            }
+            .set { ch_samplesheet }
+    } else if (params.input_format == 'oncoanalyser') {
+        // nf-core/oncoanalyser writes the best somatic SNV/indel VCF per group at
+        // <group_id>/purple/<tumor_dna_id>.purple.somatic.vcf.gz. --input is the outdir.
+        channel
+            .fromPath("${params.input}/*/purple/*.purple.somatic.vcf.gz", checkIfExists: true)
+            .map { vcf ->
+                def tumor_id = vcf.name.replaceAll('\\.purple\\.somatic\\.vcf\\.gz$', '')
+                [ [id: tumor_id, format: 'vcf'], vcf ]
+            }
+            .set { ch_samplesheet }
     } else {
         channel
             .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
@@ -184,6 +204,11 @@ workflow PIPELINE_COMPLETION {
 def validateInputParameters() {
     if (params.annotators && params.annotator_lock_file) {
         error("--annotators and --annotator_lock_file are mutually exclusive. Please provide only one.")
+    }
+    if (params.input_format in ['raredisease', 'oncoanalyser']) {
+        if (!file(params.input).isDirectory()) {
+            error("--input must be the pipeline output directory when --input_format is '${params.input_format}'")
+        }
     }
 }
 //

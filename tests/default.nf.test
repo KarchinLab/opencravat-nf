@@ -21,7 +21,7 @@ nextflow_pipeline {
                 { assert workflow.success },
                 { assert stable_name.any { it.contains("test.hg38.sqlite") } },
                 { assert snapshot(stable_name).match("default - stub - files") },
-                { assert snapshot(path("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("default - stub - versions") }
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("default - stub - versions") }
             )
         }
     }

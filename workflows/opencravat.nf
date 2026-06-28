@@ -19,12 +19,12 @@ include { OPENCRAVAT_VCFANNO } from '../modules/local/opencravat/vcfanno/main'
 
 // Map genome assembly names to the OC mapper modules they require
 def genomeModules(genome) {
-    switch (genome) {
-        case 'hg38': return ['hg38', 'hg38wgs']
-        case 'hg19': return ['hg19']
-        case 'hg18': return ['hg18']
-        default:     return []
-    }
+    def modules = [
+        hg38: ['hg38', 'hg38wgs'],
+        hg19: ['hg19'],
+        hg18: ['hg18'],
+    ]
+    return modules.getOrDefault(genome, [])
 }
 
 workflow OPENCRAVAT {

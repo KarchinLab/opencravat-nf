@@ -1,27 +1,22 @@
 {
-    "vcfanno - stub": {
-        "content": [
-            [
-                "opencravat",
-                "opencravat/test.hg38.vcf.oc.vcf.gz",
-                "pipeline_info",
-                "pipeline_info/opencravat_software_versions.yml"
-            ]
-        ],
-        "timestamp": "2026-06-13T10:21:56.369003677",
-        "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
-        }
-    },
     "vcfanno - stub - versions": {
         "content": [
-            "opencravat_software_versions.yml:md5,f1524f7758d9c7d3905944f49dcb8456"
+            {
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_VCFANNO": {
+                    "opencravat": "3.1.1"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat": "v1.0.0dev"
+                }
+            }
         ],
-        "timestamp": "2026-06-13T10:31:16.674731994",
+        "timestamp": "2026-06-22T14:12:51.235171492",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.4"
         }
     },
     "vcfanno - stub - files": {
