@@ -1,0 +1,66 @@
+nextflow_pipeline {
+
+    name "Test pipeline - oncoanalyser input"
+    script "../main.nf"
+    tag "pipeline"
+    tag "oncoanalyser"
+
+    test("oncoanalyser - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                input        = "${projectDir}/tests/data/oncoanalyser_out"
+                input_format = "oncoanalyser"
+                genome       = "hg38"
+            }
+        }
+
+        then {
+            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            assertAll(
+                { assert workflow.success },
+                { assert stable_name.any { it.contains("TUMOR1.sqlite") } },
+                { assert snapshot(stable_name).match("oncoanalyser - stub - files") },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("oncoanalyser - stub - versions") }
+            )
+        }
+    }
+
+    test("oncoanalyser - error - input is not a directory") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                input        = "${projectDir}/tests/data/vcf/test.hg38.vcf.gz"
+                input_format = "oncoanalyser"
+                genome       = "hg38"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("--input must be the pipeline output directory") } }
+            )
+        }
+    }
+
+    test("oncoanalyser - error - no VCFs found") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                input        = "${projectDir}/tests/data"
+                input_format = "oncoanalyser"
+                genome       = "hg38"
+            }
+        }
+
+        then {
+            assert workflow.failed
+        }
+    }
+}
