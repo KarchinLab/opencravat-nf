@@ -22,14 +22,14 @@ nextflow_pipeline {
         }
 
         then {
-            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
             assertAll(
                 { assert workflow.success },
-                { assert stable_name.any { it.contains("test.hg38.sqlite") } },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
                 // the modules directory was saved to the outdir
                 { assert file("${params.outdir}/modules").exists() },
                 { assert file("${params.outdir}/modules/oc-modules").exists() },
-                { assert file("${params.outdir}/modules/oc-modules/.stub").exists() }
+                { assert file("${params.outdir}/modules/oc-modules/.stub").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("save_modules_dir - stub - versions") }
             )
         }
     }
@@ -53,12 +53,12 @@ nextflow_pipeline {
         }
 
         then {
-            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
             assertAll(
                 { assert workflow.success },
-                { assert stable_name.any { it.contains("test.hg38.sqlite") } },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
                 // OPENCRAVAT_SETUP never ran, so nothing is published to modules/
-                { assert !file("${params.outdir}/modules").exists() }
+                { assert !file("${params.outdir}/modules").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("modules_dir reuse - stub - versions") }
             )
         }
     }
@@ -82,12 +82,12 @@ nextflow_pipeline {
         }
 
         then {
-            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
             assertAll(
                 { assert workflow.success },
-                { assert stable_name.any { it.contains("test.hg38.sqlite") } },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
                 // setup ran (seed + install) but save_modules_dir is off -> nothing saved
-                { assert !file("${params.outdir}/modules/oc-modules").exists() }
+                { assert !file("${params.outdir}/modules/oc-modules").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("modules_dir + annotators re-runs setup - stub - versions") }
             )
         }
     }
