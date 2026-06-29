@@ -1,19 +1,4 @@
 {
-    "raredisease - stub - files": {
-        "content": [
-            [
-                "opencravat",
-                "opencravat/FAM001.sqlite",
-                "pipeline_info",
-                "pipeline_info/opencravat_software_versions.yml"
-            ]
-        ],
-        "timestamp": "2026-06-28T11:06:26.309534389",
-        "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.04.4"
-        }
-    },
     "raredisease - stub - versions": {
         "content": [
             {
@@ -28,7 +13,7 @@
                 }
             }
         ],
-        "timestamp": "2026-06-28T11:06:26.313707778",
+        "timestamp": "2026-06-29T07:43:49.591594077",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"

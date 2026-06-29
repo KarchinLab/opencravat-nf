@@ -134,6 +134,19 @@
                     "default": false,
                     "description": "Use fast VCF-only annotation mode (no SQLite output). Requires VCF input.",
                     "fa_icon": "fas fa-bolt"
+                },
+                "modules_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "exists": true,
+                    "description": "Path to an existing OpenCRAVAT modules directory. Skips downloading base modules when no new annotators need installing.",
+                    "fa_icon": "fas fa-folder-open"
+                },
+                "save_modules_dir": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Save the OpenCRAVAT modules directory to outdir/modules/ for reuse in future runs.",
+                    "fa_icon": "fas fa-save"
                 }
             }
         },

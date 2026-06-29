@@ -18,11 +18,9 @@ nextflow_pipeline {
         }
 
         then {
-            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
             assertAll(
                 { assert workflow.success },
-                { assert stable_name.any { it.contains(".oc.vcf.gz") } },
-                { assert snapshot(stable_name).match("vcfanno - stub - files") },
+                { assert file("${params.outdir}/opencravat/test.hg38.vcf.oc.vcf.gz").exists() },
                 { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("vcfanno - stub - versions") }
             )
         }

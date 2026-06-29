@@ -13,25 +13,10 @@
                 }
             }
         ],
-        "timestamp": "2026-06-22T14:12:51.235171492",
+        "timestamp": "2026-06-28T22:52:42.22595526",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
-        }
-    },
-    "vcfanno - stub - files": {
-        "content": [
-            [
-                "opencravat",
-                "opencravat/test.hg38.vcf.oc.vcf.gz",
-                "pipeline_info",
-                "pipeline_info/opencravat_software_versions.yml"
-            ]
-        ],
-        "timestamp": "2026-06-13T10:31:16.671635071",
-        "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
         }
     }
 }

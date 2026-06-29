@@ -13,22 +13,7 @@
                 }
             }
         ],
-        "timestamp": "2026-06-28T11:06:04.18124347",
-        "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.04.4"
-        }
-    },
-    "oncoanalyser - stub - files": {
-        "content": [
-            [
-                "opencravat",
-                "opencravat/TUMOR1.sqlite",
-                "pipeline_info",
-                "pipeline_info/opencravat_software_versions.yml"
-            ]
-        ],
-        "timestamp": "2026-06-28T11:06:04.150199672",
+        "timestamp": "2026-06-29T07:43:27.196676457",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"

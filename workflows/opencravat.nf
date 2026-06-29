@@ -58,17 +58,31 @@ workflow OPENCRAVAT {
         .toList()
 
     //
-    // MODULE: Install OC modules (genome mappers + annotators)
+    // Resolve the modules directory:
+    //   - existing dir + no new annotators → use it directly, skip setup
+    //   - existing dir + new annotators    → seed setup from existing dir
+    //   - no existing dir                  → run setup from scratch
     //
-    OPENCRAVAT_SETUP(ch_oc_modules)
+    def run_setup = !params.modules_dir || params.annotators || params.annotator_lock_file
+    def ch_modules_dir
+
+    if (run_setup) {
+        def ch_seed = params.modules_dir
+            ? Channel.value(file(params.modules_dir))
+            : Channel.value([])
+        OPENCRAVAT_SETUP(ch_oc_modules, ch_seed)
+        ch_modules_dir = OPENCRAVAT_SETUP.out.modules_dir
+    } else {
+        ch_modules_dir = Channel.value(file(params.modules_dir))
+    }
 
     //
     // MODULE: Run annotation — oc run (default) or oc vcfanno (--vcfanno)
     //
     if (params.vcfanno) {
-        OPENCRAVAT_VCFANNO(ch_samplesheet, OPENCRAVAT_SETUP.out.modules_dir)
+        OPENCRAVAT_VCFANNO(ch_samplesheet, ch_modules_dir)
     } else {
-        OC_RUN(ch_samplesheet, OPENCRAVAT_SETUP.out.modules_dir)
+        OC_RUN(ch_samplesheet, ch_modules_dir)
     }
 
     //

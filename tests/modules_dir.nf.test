@@ -1,0 +1,94 @@
+nextflow_pipeline {
+
+    name "Test pipeline - modules directory reuse (--modules_dir / --save_modules_dir)"
+    script "../main.nf"
+    tag "pipeline"
+    tag "modules_dir"
+
+    //
+    // --save_modules_dir: the OPENCRAVAT_SETUP output (oc-modules) must be
+    // published into <outdir>/modules/ so it can be reused by a later run.
+    //
+    test("save_modules_dir - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir          = "$outputDir"
+                input           = "${projectDir}/tests/data/samplesheet.csv"
+                save_modules_dir = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                // the modules directory was saved to the outdir
+                { assert file("${params.outdir}/modules").exists() },
+                { assert file("${params.outdir}/modules/oc-modules").exists() },
+                { assert file("${params.outdir}/modules/oc-modules/.stub").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("save_modules_dir - stub - versions") }
+            )
+        }
+    }
+
+    //
+    // --modules_dir with no --annotators: the existing directory is reused
+    // directly and OPENCRAVAT_SETUP is skipped entirely (run_setup == false),
+    // so no <outdir>/modules/ directory is created and the supplied modules
+    // directory is passed straight through to oc run.
+    //
+    test("modules_dir reuse - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir      = "$outputDir"
+                input       = "${projectDir}/tests/data/samplesheet.csv"
+                modules_dir = "${projectDir}/tests/data/modules"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                // OPENCRAVAT_SETUP never ran, so nothing is published to modules/
+                { assert !file("${params.outdir}/modules").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("modules_dir reuse - stub - versions") }
+            )
+        }
+    }
+
+    //
+    // --modules_dir + --annotators: the existing directory is seeded and new
+    // annotators are installed on top, so OPENCRAVAT_SETUP runs again and,
+    // with --save_modules_dir off, nothing is saved to <outdir>/modules/.
+    //
+    test("modules_dir + annotators re-runs setup - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir      = "$outputDir"
+                input       = "${projectDir}/tests/data/samplesheet.csv"
+                modules_dir = "${projectDir}/tests/data/modules"
+                annotators  = "go"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                // setup ran (seed + install) but save_modules_dir is off -> nothing saved
+                { assert !file("${params.outdir}/modules/oc-modules").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("modules_dir + annotators re-runs setup - stub - versions") }
+            )
+        }
+    }
+}

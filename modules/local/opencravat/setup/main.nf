@@ -9,6 +9,7 @@ process OPENCRAVAT_SETUP {
 
     input:
     val modules
+    path existing_modules_dir // pass [] when starting from scratch
 
     output:
     path "oc-modules", emit: modules_dir
@@ -19,14 +20,19 @@ process OPENCRAVAT_SETUP {
 
     script:
     def modules_list = modules.join(' ')
+    // Seed from existing dir (skips install-base) or start fresh
+    def seed_cmd = existing_modules_dir
+        ? "cp -rL ${existing_modules_dir} oc-modules"
+        : "mkdir -p oc-modules\n    oc module install-base --md oc-modules"
+    def install_cmd = modules_list ? "oc module install -y ${modules_list} --md oc-modules" : ""
     """
-    mkdir -p oc-modules
-    oc module install-base --md oc-modules
-    oc module install -y ${modules_list} --md oc-modules
+    ${seed_cmd}
+    ${install_cmd}
     """
 
     stub:
     """
     mkdir -p oc-modules
+    touch oc-modules/.stub
     """
 }
