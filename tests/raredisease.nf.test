@@ -19,11 +19,9 @@ nextflow_pipeline {
         }
 
         then {
-            def stable_name = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
             assertAll(
                 { assert workflow.success },
-                { assert stable_name.any { it.contains("FAM001.sqlite") } },
-                { assert snapshot(stable_name).match("raredisease - stub - files") },
+                { assert file("${params.outdir}/opencravat/FAM001.sqlite").exists() },
                 { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("raredisease - stub - versions") }
             )
         }

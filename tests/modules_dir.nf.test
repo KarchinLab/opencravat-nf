@@ -48,7 +48,7 @@ nextflow_pipeline {
             params {
                 outdir      = "$outputDir"
                 input       = "${projectDir}/tests/data/samplesheet.csv"
-                modules_dir = "${projectDir}/tests/data/oc-modules"
+                modules_dir = "${projectDir}/tests/data/modules"
             }
         }
 
@@ -76,7 +76,7 @@ nextflow_pipeline {
             params {
                 outdir      = "$outputDir"
                 input       = "${projectDir}/tests/data/samplesheet.csv"
-                modules_dir = "${projectDir}/tests/data/oc-modules"
+                modules_dir = "${projectDir}/tests/data/modules"
                 annotators  = "go"
             }
         }
