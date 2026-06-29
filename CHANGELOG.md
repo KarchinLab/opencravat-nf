@@ -18,4 +18,6 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 
 ### `Dependencies`
 
+- Updated nf-core template from 3.5.2 to 4.0.2
+
 ### `Deprecated`
