@@ -1,19 +1,4 @@
 {
-    "default - stub": {
-        "content": [
-            [
-                "opencravat",
-                "opencravat/test.hg38.sqlite",
-                "pipeline_info",
-                "pipeline_info/opencravat_software_versions.yml"
-            ]
-        ],
-        "timestamp": "2026-06-13T10:21:45.698074644",
-        "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
-        }
-    },
     "default - stub - files": {
         "content": [
             [
@@ -31,12 +16,22 @@
     },
     "default - stub - versions": {
         "content": [
-            "opencravat_software_versions.yml:md5,0efc509da89dc14d4c113051959d0841"
+            {
+                "OC_RUN": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.1.1"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat": "v1.0.0dev"
+                }
+            }
         ],
-        "timestamp": "2026-06-13T10:31:07.179693364",
+        "timestamp": "2026-06-22T14:12:42.771017619",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.4"
         }
     }
 }

@@ -40,7 +40,7 @@ sample3.hgvs.txt,hg19,sample3,hgvs
 | --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                            |
 | --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                  |
 | --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                      |
-| --input_format        | set to `sarek` to accept a `variantcalled.csv` produced by nf-core/sarek (see below)                                                            |
+| --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                      |
 
 ## Using nf-core/sarek output
 
@@ -80,6 +80,67 @@ opencravat-nf resolves these paths automatically regardless of whether `--outdir
 ### Per-sample genome assignment
 
 In sarek mode, all samples use the genome specified by `--genome`. There is no per-sample genome column in sarek's CSV. If you have a mixed-genome run (unusual), use the standard opencravat-nf samplesheet instead.
+
+## Using nf-core/raredisease output
+
+[nf-core/raredisease](https://nf-co.re/raredisease) does not produce a CSV manifest. Instead, point `--input` at the raredisease **output directory** and set `--input_format raredisease`. The pipeline discovers the case-level SNV VCFs at `call_snv/genome/*_snv.vcf.gz` automatically.
+
+```bash
+nextflow run KarchinLab/opencravat-nf \
+   --input raredisease_out \
+   --input_format raredisease \
+   --genome hg38 \
+   --annotators go,clinvar \
+   --reports tsv \
+   --outdir oc_out \
+   -profile docker
+```
+
+### Genome name translation
+
+raredisease uses Ensembl/GATK assembly names. You must translate manually with `--genome`, which is required in this mode:
+
+| raredisease genome | opencravat-nf `--genome` |
+| ------------------ | ------------------------ |
+| `GRCh38`           | `hg38`                   |
+| `GRCh37`           | `hg19`                   |
+
+### Notes
+
+- raredisease joint-genotypes trios, so annotation happens at the **case level** (one VCF per case/family), not per individual. `meta.id` is derived from the case id in the filename (`<case_id>_snv.vcf.gz`).
+- The VCF chosen (`call_snv/genome/*_snv.vcf.gz`) is the clean, bcftools-normalized, pre-ranking VCF. The ranked VCFs under `rank_and_filter/` are already VEP-annotated; the clean VCF is a better base for OpenCRAVAT re-annotation.
+- All cases use the single genome given by `--genome`.
+
+## Using nf-core/oncoanalyser output
+
+[nf-core/oncoanalyser](https://nf-co.re/oncoanalyser) does not produce a CSV manifest either. Point `--input` at the oncoanalyser **output directory** and set `--input_format oncoanalyser`. The pipeline discovers the best somatic SNV/indel VCFs at `*/purple/*.purple.somatic.vcf.gz` automatically.
+
+```bash
+nextflow run KarchinLab/opencravat-nf \
+   --input oncoanalyser_out \
+   --input_format oncoanalyser \
+   --genome hg38 \
+   --annotators go,clinvar,cosmic \
+   --reports tsv \
+   --outdir oc_out \
+   -profile docker
+```
+
+### Genome name translation
+
+oncoanalyser uses short assembly version names. Translate manually with `--genome`, which is required in this mode:
+
+| oncoanalyser genome | opencravat-nf `--genome` |
+| ------------------- | ------------------------ |
+| `38`                | `hg38`                   |
+| `37`                | `hg19`                   |
+
+### Notes
+
+- Only somatic SNVs/indels (`purple.somatic.vcf.gz`) are imported. Structural variants and copy-number calls are not suitable for OpenCRAVAT and are not supported. Germline VCFs (`purple.germline.vcf.gz`) are out of scope; point a standard samplesheet at them manually if needed.
+- `meta.id` is derived from the tumor DNA id in the filename (`<tumor_dna_id>.purple.somatic.vcf.gz`), not the group/directory id.
+- OpenCRAVAT cancer annotators (e.g. COSMIC, ClinVar) are particularly valuable for this somatic use case.
+- All samples use the single genome given by `--genome`.
 
 OpenCRAVAT run options not available in the pipeline:
 
