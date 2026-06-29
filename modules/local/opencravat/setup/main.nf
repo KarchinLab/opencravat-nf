@@ -33,5 +33,6 @@ process OPENCRAVAT_SETUP {
     stub:
     """
     mkdir -p oc-modules
+    touch oc-modules/.stub
     """
 }
