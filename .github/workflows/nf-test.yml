@@ -10,6 +10,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      full_tests:
+        description: "Also run the *.full.nf.test cases (really invokes OpenCRAVAT; downloads ~1.8 GB of base modules per test setup)"
+        type: boolean
+        default: false
 
 # Cancel if a newer run is started
 concurrency:
@@ -26,10 +31,16 @@ jobs:
   nf-test:
     name: "nf-test | ${{ matrix.profile }}"
     runs-on: ubuntu-latest
+    # The default 6 h limit is far too generous: a healthy full run is well
+    # under an hour, so this just bounds a stalled store.opencravat.org fetch.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ github.event_name == 'pull_request' && fromJson('["docker"]') || fromJson('["docker", "singularity", "conda"]') }}
+        # docker only for PRs, and also for full runs -- fanning the full tests
+        # out to singularity and conda would triple the ~1 GB-per-setup download
+        # and add an image conversion / conda build on top.
+        profile: ${{ (github.event_name == 'pull_request' || inputs.full_tests) && fromJson('["docker"]') || fromJson('["docker", "singularity", "conda"]') }}
 
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
@@ -53,4 +64,12 @@ jobs:
         uses: conda-incubator/setup-miniconda@v3
 
       - name: Run nf-test
+        env:
+          NFT_FULL_TESTS: ${{ inputs.full_tests }}
         run: nf-test test --profile ${{ matrix.profile }} --ci
+
+      # The full tests are the only ones that come close to the runner's 14 GB
+      # disk; record what they actually used so the headroom is measurable.
+      - name: Report disk usage
+        if: ${{ always() && inputs.full_tests }}
+        run: df -h /

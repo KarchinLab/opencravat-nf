@@ -60,31 +60,7 @@ nextflow_process {
         }
     }
 
-    test("setup - install into seed") {
-
-        // Existing dir + new annotators: seeds from the existing dir then runs
-        // `oc module install` on top of the copy. Verifies both branches of
-        // the script are composed correctly (seed copy then install).
-        when {
-            process {
-                """
-                input[0] = ['hg38']
-                input[1] = file("${projectDir}/modules/local/opencravat/setup/tests/data/seed-modules", checkIfExists: true)
-                """
-            }
-        }
-
-        then {
-            assert process.success
-            assertAll(
-                { assert process.out.modules_dir.size() == 1 },
-                { assert file(process.out.modules_dir[0]).getName() == "oc-modules" },
-                // seed content preserved through the copy
-                { assert file("${process.out.modules_dir[0]}/.seeded").exists() },
-                // newly installed mapper module present (installed under mappers/)
-                { assert file("${process.out.modules_dir[0]}/mappers/hg38").exists() },
-                { assert snapshot(process.out.versions).match() }
-            )
-        }
-    }
+    // "setup - install into seed" lives in main.full.nf.test: it downloads the
+    // hg38 mapper (~730 MB), which is too much for per-PR CI. Run it with
+    // NFT_FULL_TESTS=true.
 }
