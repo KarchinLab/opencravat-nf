@@ -26,6 +26,9 @@ env:
   NXF_ANSI_LOG: false
   NXF_SINGULARITY_CACHEDIR: ${{ github.workspace }}/.singularity
   NXF_SINGULARITY_LIBRARYDIR: ${{ github.workspace }}/.singularity
+  # Without a shared conda cache Nextflow builds a full open-cravat env per
+  # nf-test work directory -- 15 of them, which exhausts the runner's disk.
+  NXF_CONDA_CACHEDIR: ${{ github.workspace }}/.conda
 
 jobs:
   nf-test:
@@ -43,33 +46,43 @@ jobs:
         profile: ${{ (github.event_name == 'pull_request' || inputs.full_tests) && fromJson('["docker"]') || fromJson('["docker", "singularity", "conda"]') }}
 
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      # Nextflow creates the singularity/conda *cache* dirs on demand, but it
+      # treats NXF_SINGULARITY_LIBRARYDIR as a pre-populated library and aborts
+      # with "Missing Singularity library directory" if it does not exist.
+      - name: Create container and environment cache directories
+        run: mkdir -p "${NXF_SINGULARITY_CACHEDIR}" "${NXF_SINGULARITY_LIBRARYDIR}" "${NXF_CONDA_CACHEDIR}"
 
       - name: Install Nextflow
-        uses: nf-core/setup-nextflow@v2
+        uses: nf-core/setup-nextflow@b4ec1bc7c16a94435159de94a05253542fddf6ef # v3
         with:
           version: "26.04.4"
 
       - name: Install nf-test
-        uses: nf-core/setup-nf-test@v1
+        uses: nf-core/setup-nf-test@4069fbbaabe94c08faba4ad261bfa88225ba133f # v2.1.0
         with:
           version: "0.9.4"
 
+      # Pinned to the tip of main: this action is unmaintained (last commit
+      # 2025-01) and still targets Node 20, but its newest tag is older still
+      # (v2.0.0, Node 16). Only used by the singularity profile on releases.
       - name: Set up Apptainer
         if: matrix.profile == 'singularity'
-        uses: eWaterCycle/setup-apptainer@main
+        uses: eWaterCycle/setup-apptainer@3f706d898c9db585b1d741b4692e66755f3a1b40 # main
 
       - name: Set up Conda
         if: matrix.profile == 'conda'
-        uses: conda-incubator/setup-miniconda@v3
+        uses: conda-incubator/setup-miniconda@8ee1f361103df19b6f8c8655fd3967a8ecb162d5 # v4.0.1
 
       - name: Run nf-test
         env:
           NFT_FULL_TESTS: ${{ inputs.full_tests }}
         run: nf-test test --profile ${{ matrix.profile }} --ci
 
-      # The full tests are the only ones that come close to the runner's 14 GB
-      # disk; record what they actually used so the headroom is measurable.
+      # Disk, not memory, is the scarce resource here: the conda profile has
+      # already run the runner out of space mid-install. Always record it, and
+      # on failure too, so the next blowout is diagnosable from the run alone.
       - name: Report disk usage
-        if: ${{ always() && inputs.full_tests }}
+        if: ${{ always() }}
         run: df -h /
