@@ -71,9 +71,18 @@ jobs:
         if: matrix.profile == 'singularity'
         uses: eWaterCycle/setup-apptainer@3f706d898c9db585b1d741b4692e66755f3a1b40 # main
 
+      # Miniforge, not Miniconda: Miniconda defaults to Anaconda's own
+      # repo.anaconda.com/pkgs/{main,r}, so simply installing it made CI accept
+      # the Anaconda Terms of Service. Miniforge is conda-forge based and never
+      # contacts those channels. The explicit channel list matches the `conda`
+      # profile in nextflow.config.
       - name: Set up Conda
         if: matrix.profile == 'conda'
         uses: conda-incubator/setup-miniconda@8ee1f361103df19b6f8c8655fd3967a8ecb162d5 # v4.0.1
+        with:
+          miniforge-version: latest
+          channels: conda-forge,bioconda
+          conda-remove-defaults: "true"
 
       - name: Run nf-test
         env:
