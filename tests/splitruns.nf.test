@@ -21,6 +21,7 @@ nextflow_pipeline {
             assertAll(
                 { assert workflow.success },
                 { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("splitruns true - single row - stub - versions") },
             )
         }
     }
@@ -44,6 +45,7 @@ nextflow_pipeline {
                 { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
                 { assert file("${params.outdir}/opencravat/test.sqlite").exists() },
                 { assert !file("${params.outdir}/opencravat/combined.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("splitruns true - two rows - stub - versions") },
             )
         }
     }
