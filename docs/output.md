@@ -30,7 +30,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 </details>
 
-Each input variant file is annotated separately and produces its own output file(s) in the `opencravat/` directory.
+By default, all input rows are merged into a single OpenCRAVAT run, and `<runname>` above is `--outname`'s value if set; otherwise a single merged input keeps its own id, and a merge of multiple inputs is named `combined`. Pass `--splitruns` to instead annotate each input file separately, producing one set of output files per row — in that mode `<runname>` is each row's `runname` column (or, if unset, the input filename). `--vcfanno` mode always annotates each input file separately, regardless of `--splitruns`.
 
 ### Pipeline information
 

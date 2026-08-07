@@ -29,7 +29,7 @@ Reports in VCF, TSV, or Excel format can be generated with the `--reports` optio
 > [!NOTE]
 > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/usage/installation) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/usage/introduction#how-to-run-a-pipeline) with `-profile test` before running the workflow on actual data.
 
-First, prepare a samplesheet listing your input files. Each input file will be run separately and result in separate output files.
+First, prepare a samplesheet listing your input files. By default, all rows are merged and annotated together in a single run, producing one combined output named via `--outname` (a single merged input keeps its own id; multiple merged inputs default to `combined`). Pass `--splitruns` to instead annotate each row separately, producing one output per row.
 
 `samplesheet.csv`:
 
@@ -83,7 +83,7 @@ See [docs/usage.md](docs/usage.md) for full details on the sarek input format.
 
 ## Pipeline Output
 
-Each input variant file results in a SQLite file with analysis and annotations. This SQLite file can be viewed by uploading to the [OpenCRAVAT Server](https://run.opencravat.org/server/nocache/login.html), or in a local web GUI with `oc gui`.
+By default, all input files are combined into a single SQLite file with analysis and annotations (named via `--outname`, default `combined` when merging multiple inputs). Pass `--splitruns` to instead produce one SQLite file per input row. Either way, the SQLite file(s) can be viewed by uploading to the [OpenCRAVAT Server](https://run.opencravat.org/server/nocache/login.html), or in a local web GUI with `oc gui`.
 
 Reports in VCF, TSV, or Excel format can be generated with the `--reports` option. The `--vcfanno` mode accepts only VCF input and outputs annotated VCF directly, skipping the SQLite step for much faster runtimes.
 

@@ -23,4 +23,60 @@ nextflow_pipeline {
             )
         }
     }
+
+    test("default - merge - two rows - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir = "$outputDir"
+                input  = "${projectDir}/tests/data/samplesheet_merge.csv"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/combined.sqlite").exists() },
+                // both rows were combined into a single run, not one output per row
+                { assert !file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/test.sqlite").exists() },
+            )
+        }
+    }
+
+    test("default - merge - error - mismatched genomes") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                input  = "${projectDir}/tests/data/samplesheet_mixed_genome.csv"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("different genome assemblies") } },
+            )
+        }
+    }
+
+    test("default - merge - error - empty samplesheet") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                input  = "${projectDir}/tests/data/samplesheet_empty.csv"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("No input rows found in the samplesheet") } },
+            )
+        }
+    }
 }

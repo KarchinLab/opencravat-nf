@@ -15,6 +15,13 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 - `--modules_dir` — reuse an existing OpenCRAVAT modules directory across runs; when no new annotators are requested `OPENCRAVAT_SETUP` is skipped entirely, otherwise the directory is seeded (via `cp -rL`) before installing additional annotators on top of it ([#OC-761](https://github.com/KarchinLab/opencravat-nf/issues/OC-761))
 - `--save_modules_dir` — save the assembled modules directory to `<outdir>/modules/` for future reuse with `--modules_dir` ([#OC-761](https://github.com/KarchinLab/opencravat-nf/issues/OC-761))
 - Report outputs (`*.variant.tsv`, `*.vcf`, `*.xlsx`) are now declared as process outputs and published to `results/opencravat/` when `--reports` is specified
+- `--splitruns` — controls whether input rows are merged into a single `oc run` invocation (default, `false`) or annotated separately as one invocation per row (`true`, the pipeline's previous default behavior). Applies uniformly across all `--input_format` modes (plain samplesheet, sarek, raredisease, oncoanalyser); has no effect in `--vcfanno` mode, which always processes files independently ([#OC-757](https://github.com/KarchinLab/opencravat-nf/issues/OC-757))
+- `--outname` — output basename used for the merged annotation run when `--splitruns` is false. If unset, a single merged input keeps its own id; merging multiple inputs defaults to `combined` ([#OC-757](https://github.com/KarchinLab/opencravat-nf/issues/OC-757))
+
+### `Changed`
+
+- **Breaking:** default behavior changed from "one `oc run` invocation per input row" to "merge all input rows into a single `oc run` invocation." When merging, all rows must resolve to the same genome assembly (`genome` column, or `--genome` if unset); the pipeline now validates this and fails with a clear error if rows disagree. Pass `--splitruns true` to restore the previous per-row behavior ([#OC-757](https://github.com/KarchinLab/opencravat-nf/issues/OC-757))
+- Split the nf-test suite into a default set (`*.nf.test`) that runs on every PR and an opt-in integration set (`*.full.nf.test`) gated behind `NFT_FULL_TESTS=true`. The three tests that really invoke OpenCRAVAT were moved to the latter: their `setup` blocks run `oc module install-base`, which downloads ~980 MB from `store.opencravat.org` and unpacks to ~1.8 GB per setup. The full tests can be run on demand from the Actions tab via the `full_tests` input on the **Run nf-test** workflow ([#OC-751](https://github.com/KarchinLab/opencravat-nf/issues/OC-751))
 
 ### `Fixed`
 
@@ -28,10 +35,6 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 - Added the missing `conda.channels = ['conda-forge', 'bioconda']` to the `mamba` profile, which otherwise fell back to whatever channels the host `.condarc` supplied; the `conda` profile already set it
 - Set `NXF_CONDA_CACHEDIR` so the `conda` CI profile reuses one environment instead of building a full open-cravat environment per nf-test work directory; 15 separate builds exhausted the runner's disk (`[Errno 28] No space left on device`) ([#OC-751](https://github.com/KarchinLab/opencravat-nf/issues/OC-751))
 - Updated the actions in `.github/workflows/nf-test.yml` off the deprecated Node 20 runtime and pinned them to full SHAs, matching the other workflows: `actions/checkout` v4 to v6, `nf-core/setup-nextflow` v2 to v3, `nf-core/setup-nf-test` v1 to v2.1.0 (which also drops the internal `actions/setup-java` step), and `conda-incubator/setup-miniconda` v3 to v4.0.1. `eWaterCycle/setup-apptainer` remains on Node 20; the action is unmaintained and its newest tag is older than `main` ([#OC-751](https://github.com/KarchinLab/opencravat-nf/issues/OC-751))
-
-### `Changed`
-
-- Split the nf-test suite into a default set (`*.nf.test`) that runs on every PR and an opt-in integration set (`*.full.nf.test`) gated behind `NFT_FULL_TESTS=true`. The three tests that really invoke OpenCRAVAT were moved to the latter: their `setup` blocks run `oc module install-base`, which downloads ~980 MB from `store.opencravat.org` and unpacks to ~1.8 GB per setup. The full tests can be run on demand from the Actions tab via the `full_tests` input on the **Run nf-test** workflow ([#OC-751](https://github.com/KarchinLab/opencravat-nf/issues/OC-751))
 
 ### `Dependencies`
 

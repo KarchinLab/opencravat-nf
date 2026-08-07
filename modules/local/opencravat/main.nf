@@ -26,7 +26,7 @@ process OPENCRAVAT {
         'docker.io/karchinlab/opencravat:3.1.1' }"
 
     input:
-    tuple val(meta), path(vcf)
+    tuple val(meta), path(vcfs)
     path modules_dir // optional: pre-installed OC modules directory; pass [] to use container default
 
     output:
@@ -43,13 +43,14 @@ process OPENCRAVAT {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def md_env = modules_dir ? "export OPENCRAVAT_MD=\$PWD/${modules_dir}" : ""
+    def input_files = vcfs.join(' ')
     """
     ${md_env}
     oc run -d . \\
         $args \\
         --mp $task.cpus \\
         -n ${prefix} \\
-        $vcf
+        $input_files
     """
 
     stub:

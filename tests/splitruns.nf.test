@@ -1,0 +1,50 @@
+nextflow_pipeline {
+
+    name "Test pipeline - splitruns (legacy per-file oc run)"
+    script "../main.nf"
+    tag "pipeline"
+    tag "splitruns"
+
+    test("splitruns true - single row - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir    = "$outputDir"
+                input     = "${projectDir}/tests/data/samplesheet.csv"
+                splitruns = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+            )
+        }
+    }
+
+    test("splitruns true - two rows - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir    = "$outputDir"
+                input     = "${projectDir}/tests/data/samplesheet_merge.csv"
+                splitruns = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                // each row produced its own separate output instead of being merged
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert file("${params.outdir}/opencravat/test.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/combined.sqlite").exists() },
+            )
+        }
+    }
+}
