@@ -135,6 +135,20 @@
                     "description": "Use fast VCF-only annotation mode (no SQLite output). Requires VCF input.",
                     "fa_icon": "fas fa-bolt"
                 },
+                "splitruns": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Annotate each input row separately (one 'oc run' invocation per file) instead of merging all rows into a single combined run.",
+                    "help_text": "By default (false), all rows in the samplesheet — or all files discovered via --input_format sarek/raredisease/oncoanalyser — are combined into a single 'oc run' invocation, producing one merged SQLite output named using --outname. Set --splitruns true to instead annotate each input file independently and in parallel, producing one separate output per row (the pipeline's pre-v1.0.0 behavior). This option has no effect in --vcfanno mode, which always processes each input file independently regardless of --splitruns.",
+                    "fa_icon": "fas fa-object-ungroup"
+                },
+                "outname": {
+                    "type": "string",
+                    "pattern": "^\\S+$",
+                    "description": "Output basename (meta.id) used for the merged annotation run when --splitruns is false. If unset, a single merged input keeps its own id; a merge of multiple inputs defaults to 'combined'.",
+                    "errorMessage": "--outname cannot contain spaces",
+                    "fa_icon": "fas fa-file-signature"
+                },
                 "modules_dir": {
                     "type": "string",
                     "format": "directory-path",

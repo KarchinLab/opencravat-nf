@@ -1,0 +1,42 @@
+{
+    "splitruns true - two rows - stub - versions": {
+        "content": [
+            {
+                "OC_RUN": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.1.1"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat": "v1.0.0dev"
+                }
+            }
+        ],
+        "timestamp": "2026-08-06T19:24:54.716350212",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.4"
+        }
+    },
+    "splitruns true - single row - stub - versions": {
+        "content": [
+            {
+                "OC_RUN": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.1.1"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat": "v1.0.0dev"
+                }
+            }
+        ],
+        "timestamp": "2026-08-06T19:24:43.424998202",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.4"
+        }
+    }
+}

@@ -28,11 +28,11 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ genome:'hg38', runname: 'sample2_out' ]`
-    - vcf:
+          e.g. `[ id:'sample1', genome:'hg38' ]`
+    - vcfs:
         type: file
-        description: Compressed VCF file
-        pattern: "*.vcf.gz"
+        description: One or more input variant files (VCF or other OpenCRAVAT-supported format), annotated together in a single `oc run` invocation
+        pattern: "*.{vcf,vcf.gz,cravat,oldcravat,clingen,hgvs,txt}"
         ontologies:
           - edam: "http://edamontology.org/format_3016" # VCF
 

@@ -82,7 +82,42 @@ workflow OPENCRAVAT {
     if (params.vcfanno) {
         OPENCRAVAT_VCFANNO(ch_samplesheet, ch_modules_dir)
     } else {
-        OC_RUN(ch_samplesheet, ch_modules_dir)
+        //
+        // Build the oc-run input channel. oc run natively accepts multiple input
+        // files in a single invocation, so by default (--splitruns false) every
+        // row is combined into one merged run named by --outname. Pass
+        // --splitruns to instead annotate each row separately, as its own
+        // parallel oc-run invocation (the pipeline's original behavior).
+        //
+        def ch_oc_input = params.splitruns
+            ? ch_samplesheet.map { meta, input -> [ meta, [ input ] ] }
+            : ch_samplesheet
+                .toList()
+                .map { rows ->
+                    if (rows.isEmpty()) {
+                        error(
+                            "No input rows found in the samplesheet. Provide at least one input file."
+                        )
+                    }
+                    def genomes = rows.collect { it[0].genome ?: params.genome }.unique()
+                    if (genomes.size() > 1) {
+                        error(
+                            "Cannot merge inputs into a single OpenCRAVAT run (--splitruns is false, the default): " +
+                            "input rows resolve to different genome assemblies (${genomes.join(', ')}). " +
+                            "Make sure --genome and/or the samplesheet's per-row 'genome' column agree so all " +
+                            "rows share one assembly, or pass --splitruns true to annotate each input file separately."
+                        )
+                    }
+                    // --outname names the merged run explicitly. Left unset, a single merged
+                    // input keeps its own id (indistinguishable from --splitruns for one file);
+                    // only an actual multi-file merge falls back to "combined".
+                    def id = params.outname ?: (rows.size() == 1 ? rows[0][0].id : 'combined')
+                    def merged_meta = [ id: id ]
+                    if (genomes[0]) merged_meta.genome = genomes[0]
+                    [ merged_meta, rows.collect { it[1] } ]
+                }
+
+        OC_RUN(ch_oc_input, ch_modules_dir)
     }
 
     //

@@ -1,0 +1,3 @@
+input,genome
+tests/data/vcf/test.hg38.vcf,hg38
+tests/data/vcf/test.vcf,hg19

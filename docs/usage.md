@@ -25,24 +25,34 @@ sample2.vcf.gz,hg38,oc_sample2,
 sample3.hgvs.txt,hg19,sample3,hgvs
 ```
 
-| Column    | Description                                                                                     |
-| --------- | ----------------------------------------------------------------------------------------------- |
-| `input`   | (Required) Input variant file. Supported formats: VCF, CRAVAT, HGVS, ClinGen, old CRAVAT.       |
-| `genome`  | Reference genome assembly. Must be one of `hg38`, `hg19`, `hg18`. Defaults to `--genome` param. |
-| `runname` | (Optional) Output file base name.                                                               |
-| `format`  | (Optional) File format. Must be one of `vcf`, `cravat`, `oldcravat`, `clingen`, `hgvs`.         |
+| Column    | Description                                                                                                             |
+| --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `input`   | (Required) Input variant file. Supported formats: VCF, CRAVAT, HGVS, ClinGen, old CRAVAT.                               |
+| `genome`  | Reference genome assembly. Must be one of `hg38`, `hg19`, `hg18`. Defaults to `--genome` param.                         |
+| `runname` | (Optional) Output file base name. Only used when `--splitruns` is set — ignored when rows are merged into a single run. |
+| `format`  | (Optional) File format. Must be one of `vcf`, `cravat`, `oldcravat`, `clingen`, `hgvs`.                                 |
+
+### Merging vs. splitting runs
+
+By default (`--splitruns false`), all rows in the samplesheet — or all files discovered via `--input_format sarek`/`raredisease`/`oncoanalyser` — are combined into a single `oc run` invocation, producing one merged SQLite output named using `--outname`. If `--outname` is unset: merging a single input keeps that input's own id (so a one-row samplesheet produces the same filename with or without `--splitruns`), while merging multiple inputs falls back to `combined`. `oc run` natively accepts multiple input files in one invocation and correctly disambiguates samples across files, so this is a genuine merge, not a lossy concatenation.
+
+Because a single `oc run` invocation can only target one genome assembly, all merged rows must resolve to the same effective genome (a row's `genome` column, or `--genome` if unset). The pipeline validates this and fails with a clear error if rows disagree — set a consistent `--genome`/`genome` column, or split the run, to resolve it.
+
+Pass `--splitruns` to instead annotate each input row independently and in parallel, producing one separate output per row (the pipeline's original, pre-v1.0.0 behavior). `--splitruns` has no effect in `--vcfanno` mode, which always processes each input file independently regardless of this option.
 
 ### Additional options
 
-| Option                | Description                                                                                                                                     |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules |
-| --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                            |
-| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                  |
-| --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                      |
-| --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                      |
-| --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                           |
-| --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                              |
+| Option                | Description                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules         |
+| --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                                    |
+| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                          |
+| --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                              |
+| --splitruns           | annotate each input row separately (one `oc run` per file) instead of merging all rows into a single combined run; default `false`                      |
+| --outname             | output basename for the merged run when `--splitruns` is false; if unset, a single merged input keeps its own id, multiple inputs default to `combined` |
+| --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                              |
+| --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                                   |
+| --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                                      |
 
 ## Using nf-core/sarek output
 
