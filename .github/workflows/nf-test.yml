@@ -10,6 +10,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      full_tests:
+        description: "Also run the *.full.nf.test cases (really invokes OpenCRAVAT; downloads ~1.8 GB of base modules per test setup)"
+        type: boolean
+        default: false
 
 # Cancel if a newer run is started
 concurrency:
@@ -21,36 +26,72 @@ env:
   NXF_ANSI_LOG: false
   NXF_SINGULARITY_CACHEDIR: ${{ github.workspace }}/.singularity
   NXF_SINGULARITY_LIBRARYDIR: ${{ github.workspace }}/.singularity
+  # Without a shared conda cache Nextflow builds a full open-cravat env per
+  # nf-test work directory -- 15 of them, which exhausts the runner's disk.
+  NXF_CONDA_CACHEDIR: ${{ github.workspace }}/.conda
 
 jobs:
   nf-test:
     name: "nf-test | ${{ matrix.profile }}"
     runs-on: ubuntu-latest
+    # The default 6 h limit is far too generous: a healthy full run is well
+    # under an hour, so this just bounds a stalled store.opencravat.org fetch.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ github.event_name == 'pull_request' && fromJson('["docker"]') || fromJson('["docker", "singularity", "conda"]') }}
+        # docker only for PRs, and also for full runs -- fanning the full tests
+        # out to singularity and conda would triple the ~1 GB-per-setup download
+        # and add an image conversion / conda build on top.
+        profile: ${{ (github.event_name == 'pull_request' || inputs.full_tests) && fromJson('["docker"]') || fromJson('["docker", "singularity", "conda"]') }}
 
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      # Nextflow creates the singularity/conda *cache* dirs on demand, but it
+      # treats NXF_SINGULARITY_LIBRARYDIR as a pre-populated library and aborts
+      # with "Missing Singularity library directory" if it does not exist.
+      - name: Create container and environment cache directories
+        run: mkdir -p "${NXF_SINGULARITY_CACHEDIR}" "${NXF_SINGULARITY_LIBRARYDIR}" "${NXF_CONDA_CACHEDIR}"
 
       - name: Install Nextflow
-        uses: nf-core/setup-nextflow@v2
+        uses: nf-core/setup-nextflow@b4ec1bc7c16a94435159de94a05253542fddf6ef # v3
         with:
           version: "26.04.4"
 
       - name: Install nf-test
-        uses: nf-core/setup-nf-test@v1
+        uses: nf-core/setup-nf-test@4069fbbaabe94c08faba4ad261bfa88225ba133f # v2.1.0
         with:
           version: "0.9.4"
 
+      # Pinned to the tip of main: this action is unmaintained (last commit
+      # 2025-01) and still targets Node 20, but its newest tag is older still
+      # (v2.0.0, Node 16). Only used by the singularity profile on releases.
       - name: Set up Apptainer
         if: matrix.profile == 'singularity'
-        uses: eWaterCycle/setup-apptainer@main
+        uses: eWaterCycle/setup-apptainer@3f706d898c9db585b1d741b4692e66755f3a1b40 # main
 
+      # Miniforge, not Miniconda: Miniconda defaults to Anaconda's own
+      # repo.anaconda.com/pkgs/{main,r}, so simply installing it made CI accept
+      # the Anaconda Terms of Service. Miniforge is conda-forge based and never
+      # contacts those channels. The explicit channel list matches the `conda`
+      # profile in nextflow.config.
       - name: Set up Conda
         if: matrix.profile == 'conda'
-        uses: conda-incubator/setup-miniconda@v3
+        uses: conda-incubator/setup-miniconda@8ee1f361103df19b6f8c8655fd3967a8ecb162d5 # v4.0.1
+        with:
+          miniforge-version: latest
+          channels: conda-forge,bioconda
+          conda-remove-defaults: "true"
 
       - name: Run nf-test
+        env:
+          NFT_FULL_TESTS: ${{ inputs.full_tests }}
         run: nf-test test --profile ${{ matrix.profile }} --ci
+
+      # Disk, not memory, is the scarce resource here: the conda profile has
+      # already run the runner out of space mid-install. Always record it, and
+      # on failure too, so the next blowout is diagnosable from the run alone.
+      - name: Report disk usage
+        if: ${{ always() }}
+        run: df -h /

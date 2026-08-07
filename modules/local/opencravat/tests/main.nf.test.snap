@@ -1,20 +1,4 @@
 {
-    "vcf - hg38": {
-        "content": [
-            [
-                [
-                    "OPENCRAVAT",
-                    "opencravat",
-                    "3.1.1"
-                ]
-            ]
-        ],
-        "timestamp": "2026-03-24T22:36:25.9690522",
-        "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
-        }
-    },
     "vcf - hg38 - stub": {
         "content": [
             {
@@ -26,15 +10,9 @@
                         "test.sqlite:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
-                "1": [
-                    
-                ],
-                "2": [
-                    
-                ],
-                "3": [
-                    
-                ],
+                "1": [],
+                "2": [],
+                "3": [],
                 "4": [
                     [
                         "OPENCRAVAT",
@@ -42,9 +20,7 @@
                         "3.1.1"
                     ]
                 ],
-                "excel_reports": [
-                    
-                ],
+                "excel_reports": [],
                 "sqlite": [
                     [
                         {
@@ -53,12 +29,8 @@
                         "test.sqlite:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
-                "tsv_reports": [
-                    
-                ],
-                "vcf_reports": [
-                    
-                ],
+                "tsv_reports": [],
+                "vcf_reports": [],
                 "versions": [
                     [
                         "OPENCRAVAT",

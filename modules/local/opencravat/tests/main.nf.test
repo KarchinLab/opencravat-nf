@@ -9,6 +9,10 @@ nextflow_process {
     tag "modules_local"
     tag "opencravat"
 
+    // The non-stub `oc run` test lives in main.full.nf.test: its setup has to
+    // download ~1.8 GB of OpenCRAVAT base modules, which does not fit a
+    // GitHub-hosted runner. Run it with NFT_FULL_TESTS=true.
+
     setup {
         run("OPENCRAVAT_SETUP") {
             script "../setup/main.nf"
@@ -19,31 +23,6 @@ nextflow_process {
                 """
             }
         }
-    }
-
-    test("vcf - hg38") {
-
-        when {
-            process {
-                """
-                input[0] = [
-                    [ id:'test' ],
-                    file("${projectDir}/tests/data/vcf/test.hg38.vcf", checkIfExists: true),
-                ]
-                input[1] = OPENCRAVAT_SETUP.out.modules_dir
-                """
-            }
-        }
-
-        then {
-            assert process.success
-            assertAll(
-                { assert process.out.sqlite.size() == 1 },
-                { assert process.out.sqlite[0][1] ==~ ".*/test\\.sqlite" },
-                { assert snapshot(process.out.versions).match() }
-            )
-        }
-
     }
 
     test("vcf - hg38 - stub") {

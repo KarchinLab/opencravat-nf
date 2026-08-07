@@ -1,0 +1,18 @@
+{
+    "vcf_gz - hg38": {
+        "content": [
+            [
+                [
+                    "OPENCRAVAT_VCFANNO",
+                    "opencravat",
+                    "3.1.1"
+                ]
+            ]
+        ],
+        "timestamp": "2026-03-24T22:38:15.723611502",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    }
+}

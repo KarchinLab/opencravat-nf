@@ -1,0 +1,56 @@
+nextflow_process {
+
+    // Full test: really runs `oc vcfanno`. The setup below runs
+    // `oc module install-base`, which downloads ~1 GB of OpenCRAVAT base
+    // modules from store.opencravat.org. Too slow/large for per-PR CI, so
+    // this file is skipped unless NFT_FULL_TESTS=true -- see the `ignore`
+    // list in nf-test.config.
+
+    name "Test Process OPENCRAVAT_VCFANNO - full"
+    script "../main.nf"
+    process "OPENCRAVAT_VCFANNO"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_local"
+    tag "opencravat_vcfanno"
+    tag "full"
+
+    setup {
+        run("OPENCRAVAT_SETUP") {
+            script "../../../opencravat/setup/main.nf"
+            process {
+                """
+                input[0] = ['hg38', 'hg38wgs']
+                input[1] = []
+                """
+            }
+        }
+    }
+
+    test("vcf_gz - hg38") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file("${projectDir}/tests/data/vcf/test.hg38.vcf.gz", checkIfExists: true),
+                ]
+                input[1] = OPENCRAVAT_SETUP.out.modules_dir
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.vcf.size() == 1 },
+                { assert process.out.vcf[0][1] ==~ ".*/test\\.oc\\.vcf\\.gz" },
+                { assert snapshot(process.out.versions).match() }
+            )
+        }
+
+    }
+
+}

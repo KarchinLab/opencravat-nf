@@ -35,6 +35,11 @@ nf-test test tests/default.nf.test
 
 # Run with specific profile
 nf-test test --profile docker
+
+# Include the *.full.nf.test integration tests. These are skipped by default:
+# each setup downloads ~1 GB of OpenCRAVAT base modules (~1.8 GB unpacked).
+# The variable is required even when naming a .full.nf.test file explicitly.
+NFT_FULL_TESTS=true nf-test test --profile docker
 ```
 
 The test profile (`-profile test`) provides all required parameters automatically — no additional params needed.
