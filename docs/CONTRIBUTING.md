@@ -37,14 +37,22 @@ Once you have made your changes, run the pipeline with nf-test to test them loca
 For additional information, use the `--verbose` flag to view the Nextflow console log output.
 
 ```bash
-nf-test test --tag test --profile +docker --verbose
+nf-test test --profile +docker --verbose
 ```
+
+This runs the default test set. The `*.full.nf.test` integration tests, which really invoke OpenCRAVAT and download ~1 GB of base modules per setup, are skipped unless you opt in:
+
+```bash
+NFT_FULL_TESTS=true nf-test test --profile +docker --verbose
+```
+
+See the [testing section of the README](../README.md#running-tests) for the full breakdown of the two test sets.
 
 If you have added new functionality, ensure you update the test assertions in the `.nf.test` files in the `tests/` directory.
 Update the snapshots with the following command:
 
 ```bash
-nf-test test --tag test --profile +docker --verbose --update-snapshots
+nf-test test --profile +docker --verbose --update-snapshot
 ```
 
 When you create a pull request with changes, GitHub Actions will run automatic tests.

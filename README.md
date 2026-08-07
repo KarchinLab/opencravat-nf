@@ -147,13 +147,29 @@ NFT_FULL_TESTS=true nf-test test modules/local/opencravat/vcfanno/tests/main.ful
 > [!IMPORTANT]
 > `NFT_FULL_TESTS=true` is required even when you name a `*.full.nf.test` file explicitly on the command line. The gate is an `ignore` pattern in `nf-test.config`, which is applied before path arguments — without the variable nf-test just reports `No tests to execute`.
 
-In CI, the full tests can be triggered from the Actions tab: run the **Run nf-test** workflow via `workflow_dispatch` with the `full_tests` input checked. That path is restricted to the `docker` profile and is expected to fit the runner, but only just — see the disk budget below.
+In CI, the full tests can be triggered from the Actions tab: run the **Run nf-test** workflow via `workflow_dispatch` with the `full_tests` input checked. That path is restricted to the `docker` profile — see the disk budget below.
+
+Which profiles CI exercises depends on how the run was triggered:
+
+| Trigger                                     | Profiles                         | Test set       |
+| ------------------------------------------- | -------------------------------- | -------------- |
+| Pull request                                | `docker`                         | Default        |
+| `workflow_dispatch`, `full_tests` checked   | `docker`                         | Default + full |
+| `workflow_dispatch`, `full_tests` unchecked | `docker`, `singularity`, `conda` | Default        |
+| Release                                     | `docker`, `singularity`, `conda` | Default        |
+
+So a dispatch with the box **unchecked** is how you exercise the `singularity` and `conda` profiles, which otherwise only run at release time.
 
 ### CI resource budget
 
-A standard GitHub-hosted `ubuntu-latest` runner on a private repository provides **2 CPUs, 8 GB RAM and 14 GB of SSD**. Both `conf/test.config` and `tests/nextflow.config` therefore cap `resourceLimits` at 2 CPUs / 6 GB. Nextflow refuses to launch a task whose requirement exceeds the machine, so raising these breaks CI even for stub tests — that is what the 15 GB cap used to do to `OPENCRAVAT_VCFANNO` (`process_medium`, 36 GB, capped to 15 GB, against 7.8 GB available).
+A standard GitHub-hosted `ubuntu-latest` runner on a private repository provides **2 CPUs and 8 GB RAM**. Both `conf/test.config` and `tests/nextflow.config` therefore cap `resourceLimits` at 2 CPUs / 6 GB. Nextflow refuses to launch a task whose requirement exceeds the machine, so raising these breaks CI even for stub tests — that is what the 15 GB cap used to do to `OPENCRAVAT_VCFANNO` (`process_medium`, 36 GB, capped to 15 GB, against 7.8 GB available).
 
-Disk is the binding constraint on a full run, not RAM: the container image plus one unpacked module directory _per test setup_ (~1.8 GB each) lands in the 7–8 GB range against 14 GB. It should fit, with less headroom than is comfortable. The `Report disk usage` step in the workflow prints `df -h /` after a full run so this stays measurable rather than assumed.
+Disk, not RAM, is the binding constraint, and it has bitten twice. GitHub documents 14 GB of SSD; runners in practice report a ~72 GB filesystem that is already around 90% full before your job starts. Measured on this pipeline:
+
+- A full `NFT_FULL_TESTS=true` run completed with **6.7 GB free**. It fits, but not by much — each test setup unpacks its own ~1.8 GB module directory.
+- The `conda` profile originally built a separate open-cravat environment per nf-test work directory and died with `[Errno 28] No space left on device`. `NXF_CONDA_CACHEDIR` in the workflow makes them shared, which also cut that job from ~18 minutes to under 6.
+
+The `Report disk usage` step prints `df -h /` after every run, including failures, so this stays measured rather than assumed.
 
 If the full tests outgrow the runner, the options in increasing order of effort are: run them on a self-hosted or larger runner; cache an unpacked modules directory with `actions/cache` and feed it in via `--modules_dir` so `install-base` runs once rather than once per setup; or keep them as a local-only pre-release check.
 
