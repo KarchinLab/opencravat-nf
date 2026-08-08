@@ -26,7 +26,13 @@ process OPENCRAVAT {
         'docker.io/karchinlab/opencravat:3.1.1' }"
 
     input:
-    tuple val(meta), path(vcfs)
+    // Inputs are staged under input/ rather than directly into the work dir.
+    // `oc run -d .` writes its reports (e.g. <prefix>.vcf from vcfreporter)
+    // into the current directory using the run name; if an input file were
+    // staged there under a colliding name, that write would go straight
+    // through the symlink into the source file. Keeping inputs in their own
+    // subdirectory rules that out regardless of run/prefix naming.
+    tuple val(meta), path(vcfs, stageAs: 'input/*')
     path modules_dir // optional: pre-installed OC modules directory; pass [] to use container default
 
     output:
