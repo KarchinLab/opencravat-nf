@@ -28,8 +28,6 @@ lint:
     - docs/images/nf-core-opencravat_logo_light.png
     - docs/images/nf-core-opencravat_logo_dark.png
     - .github/ISSUE_TEMPLATE/config.yml
-    - .github/workflows/awstest.yml
-    - .github/workflows/awsfulltest.yml
     - .github/workflows/branch.yml
     - .github/actions/get-shards/action.yml
     - .github/actions/nf-test/action.yml

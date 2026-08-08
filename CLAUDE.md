@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is `KarchinLab/opencravat-nf`, a Nextflow DSL2 bioinformatics pipeline for annotating human genome variants using [OpenCRAVAT](https://opencravat.org/). Built on the nf-core template (v3.5.2). The pipeline is currently in early development (v1.0.0dev) — the workflow scaffold exists but actual OpenCRAVAT process steps have not yet been implemented.
+This is `KarchinLab/opencravat-nf`, a Nextflow DSL2 bioinformatics pipeline for annotating human genome variants using [OpenCRAVAT](https://opencravat.org/). Built on the nf-core template (v3.5.2). The pipeline is versioned as v1.0.0dev, but OpenCRAVAT annotation is already implemented: `workflows/opencravat.nf` installs the required OC modules (`OPENCRAVAT_SETUP`, i.e. `oc module install-base` / `oc module install`) and runs annotation via either `OPENCRAVAT` (`oc run`, default — emits SQLite + optional TSV/VCF/Excel reports) or `OPENCRAVAT_VCFANNO` (`oc vcfanno`, fast VCF-only mode via `--vcfanno`).
 
 ## Commands
 
@@ -71,7 +71,9 @@ main.nf
 │   ├── Parses samplesheet via assets/schema_input.json
 │   └── Emits ch_samplesheet channel
 ├── KARCHINLAB_OPENCRAVAT → OPENCRAVAT  (workflows/opencravat.nf)
-│   └── [TODO: actual OpenCRAVAT annotation processes go here]
+│   ├── OPENCRAVAT_SETUP     (modules/local/opencravat/setup/main.nf)   — installs/seeds OC modules dir
+│   ├── OPENCRAVAT (OC_RUN)  (modules/local/opencravat/main.nf)         — `oc run`, default annotation path
+│   ├── OPENCRAVAT_VCFANNO   (modules/local/opencravat/vcfanno/main.nf) — `oc vcfanno`, used when --vcfanno set
 │   └── Collects software versions → pipeline_info/
 └── PIPELINE_COMPLETION  (subworkflows/local/utils_nfcore_opencravat_pipeline/main.nf)
     └── Email/webhook notifications on finish
@@ -79,17 +81,18 @@ main.nf
 
 ### Key files
 
-| File                                                          | Purpose                                                            |
-| ------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `main.nf`                                                     | Entry point; wires initialisation, main workflow, and completion   |
-| `workflows/opencravat.nf`                                     | **Where new pipeline processes should be added**                   |
-| `subworkflows/local/utils_nfcore_opencravat_pipeline/main.nf` | Samplesheet parsing, param validation, completion handlers         |
-| `nextflow.config`                                             | Profiles (docker/singularity/conda/etc.), resource limits, plugins |
-| `nextflow_schema.json`                                        | All pipeline parameter definitions and validation rules            |
-| `assets/schema_input.json`                                    | Samplesheet column schema                                          |
-| `conf/base.config`                                            | Default process resource labels                                    |
-| `conf/modules.config`                                         | Per-module output publish settings                                 |
-| `tests/default.nf.test`                                       | Integration test using nf-test snapshot testing                    |
+| File                                                          | Purpose                                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `main.nf`                                                     | Entry point; wires initialisation, main workflow, and completion         |
+| `workflows/opencravat.nf`                                     | Wires OC module setup and annotation (`OC_RUN`/`OPENCRAVAT_VCFANNO`)     |
+| `modules/local/opencravat/`                                   | The three OpenCRAVAT processes: `setup/`, top-level `OC_RUN`, `vcfanno/` |
+| `subworkflows/local/utils_nfcore_opencravat_pipeline/main.nf` | Samplesheet parsing, param validation, completion handlers               |
+| `nextflow.config`                                             | Profiles (docker/singularity/conda/etc.), resource limits, plugins       |
+| `nextflow_schema.json`                                        | All pipeline parameter definitions and validation rules                  |
+| `assets/schema_input.json`                                    | Samplesheet column schema                                                |
+| `conf/base.config`                                            | Default process resource labels                                          |
+| `conf/modules.config`                                         | Per-module output publish settings                                       |
+| `tests/default.nf.test`                                       | Integration test using nf-test snapshot testing                          |
 
 ### Samplesheet format
 
