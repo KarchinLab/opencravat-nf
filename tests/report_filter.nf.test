@@ -1,0 +1,66 @@
+nextflow_pipeline {
+
+    name "Test pipeline - report_filter"
+    script "../main.nf"
+    tag "pipeline"
+    tag "report_filter"
+
+    test("report_filter - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir        = "$outputDir"
+                input         = "${projectDir}/tests/data/samplesheet.csv"
+                reports       = "tsv"
+                report_filter = "${projectDir}/assets/report_filters/spliceai_or_coding.json"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+            )
+        }
+    }
+
+    test("report_filter - error - requires --reports") {
+
+        when {
+            params {
+                outdir        = "$outputDir"
+                input         = "${projectDir}/tests/data/samplesheet.csv"
+                report_filter = "${projectDir}/assets/report_filters/spliceai_or_coding.json"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("--report_filter requires --reports") } },
+            )
+        }
+    }
+
+    test("report_filter - error - not supported with --vcfanno") {
+
+        when {
+            params {
+                outdir        = "$outputDir"
+                input         = "${projectDir}/tests/data/samplesheet_vcfanno.csv"
+                reports       = "tsv"
+                vcfanno       = true
+                report_filter = "${projectDir}/assets/report_filters/spliceai_or_coding.json"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("--report_filter is not supported with --vcfanno") } },
+            )
+        }
+    }
+}

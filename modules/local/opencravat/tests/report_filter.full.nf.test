@@ -1,0 +1,59 @@
+nextflow_process {
+
+    // Full test: really runs `oc run -f`. Its setup pays the same ~1.8 GB
+    // base-module download as main.full.nf.test, so it's gated behind
+    // NFT_FULL_TESTS=true too -- see the `ignore` list in nf-test.config.
+
+    name "Test Process OPENCRAVAT - report_filter"
+    script "../main.nf"
+    process "OPENCRAVAT"
+    config "./report_filter.nextflow.config"
+
+    tag "modules"
+    tag "modules_local"
+    tag "opencravat"
+    tag "full"
+
+    setup {
+        run("OPENCRAVAT_SETUP") {
+            script "../setup/main.nf"
+            process {
+                """
+                input[0] = ['hg38', 'hg38wgs', 'tsvreporter']
+                input[1] = []
+                """
+            }
+        }
+    }
+
+    test("report_filter - keeps only matching variants") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    [ file("${projectDir}/tests/data/vcf/test.hg38.vcf", checkIfExists: true) ],
+                ]
+                input[1] = OPENCRAVAT_SETUP.out.modules_dir
+                input[2] = file("${projectDir}/modules/local/opencravat/tests/data/report_filter.json", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // The fixture VCF annotates to 5 variants: uid 5 is a KRAS
+            // missense (coding-change branch), uid 3 is a chr20 intron
+            // (intronic + chr20 branch), and uids 1/2/4 have no base__so or
+            // aren't on chr20 and so match neither branch.
+            def dataLines = path(process.out.tsv_reports[0][1]).readLines().findAll { !it.startsWith('#') }
+            def uids = dataLines.drop(1).collect { it.tokenize('\t')[0] } as Set
+            assertAll(
+                { assert uids == ['3', '5'] as Set }
+            )
+        }
+
+    }
+
+}

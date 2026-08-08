@@ -205,6 +205,12 @@ def validateInputParameters() {
     if (params.annotators && params.annotator_lock_file) {
         error("--annotators and --annotator_lock_file are mutually exclusive. Please provide only one.")
     }
+    if (params.report_filter && !params.reports) {
+        error("--report_filter requires --reports: the filter is applied when reports are generated from the annotated result.")
+    }
+    if (params.report_filter && params.vcfanno) {
+        error("--report_filter is not supported with --vcfanno (fast VCF-only mode produces no SQLite result to filter reports from).")
+    }
     if (params.input_format in ['raredisease', 'oncoanalyser']) {
         if (!file(params.input).isDirectory()) {
             error("--input must be the pipeline output directory when --input_format is '${params.input_format}'")
