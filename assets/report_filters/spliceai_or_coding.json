@@ -1,0 +1,27 @@
+{
+    "variant": {
+        "operator": "or",
+        "rules": [
+            {
+                "column": "base__so",
+                "test": "in",
+                "value": ["MIS", "STG", "STL", "FSD", "FSI", "INI", "IND", "MLO", "EXL", "TAB", "CSS"]
+            },
+            {
+                "operator": "and",
+                "rules": [
+                    { "column": "base__so", "test": "equals", "value": "INT" },
+                    {
+                        "operator": "or",
+                        "rules": [
+                            { "column": "spliceai__ds_ag", "test": "greaterThanEq", "value": 0.5 },
+                            { "column": "spliceai__ds_al", "test": "greaterThanEq", "value": 0.5 },
+                            { "column": "spliceai__ds_dg", "test": "greaterThanEq", "value": 0.5 },
+                            { "column": "spliceai__ds_dl", "test": "greaterThanEq", "value": 0.5 }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -17,6 +17,7 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 - Report outputs (`*.variant.tsv`, `*.vcf`, `*.xlsx`) are now declared as process outputs and published to `results/opencravat/` when `--reports` is specified
 - `--splitruns` — controls whether input rows are merged into a single `oc run` invocation (default, `false`) or annotated separately as one invocation per row (`true`, the pipeline's previous default behavior). Applies uniformly across all `--input_format` modes (plain samplesheet, sarek, raredisease, oncoanalyser); has no effect in `--vcfanno` mode, which always processes files independently ([#OC-757](https://github.com/KarchinLab/opencravat-nf/issues/OC-757))
 - `--outname` — output basename used for the merged annotation run when `--splitruns` is false. If unset, a single merged input keeps its own id; merging multiple inputs defaults to `combined` ([#OC-757](https://github.com/KarchinLab/opencravat-nf/issues/OC-757))
+- `--report_filter` — path to an OpenCRAVAT filter JSON file, applied when generating reports (`oc run -f`); requires `--reports` and is not supported with `--vcfanno`. Ships with a worked example at `assets/report_filters/spliceai_or_coding.json` (coding-change or high-impact-SpliceAI variants), documented in `docs/usage.md` ([#OC-816](https://github.com/KarchinLab/opencravat-nf/issues/OC-816))
 
 ### `Changed`
 

@@ -117,7 +117,11 @@ workflow OPENCRAVAT {
                     [ merged_meta, rows.collect { it[1] } ]
                 }
 
-        OC_RUN(ch_oc_input, ch_modules_dir)
+        def ch_report_filter = params.report_filter
+            ? Channel.value(file(params.report_filter))
+            : Channel.value([])
+
+        OC_RUN(ch_oc_input, ch_modules_dir, ch_report_filter)
     }
 
     //

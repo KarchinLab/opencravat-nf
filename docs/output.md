@@ -27,6 +27,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
   - `<runname>.vcf` — Annotated VCF report. Generated when `--reports vcf` is specified.
   - `<runname>.xlsx` — Excel report. Generated when `--reports excel` is specified.
   - Multiple report types can be requested at once: `--reports tsv,vcf,excel`.
+  - When `--report_filter` is set, these report files only include variants matching the filter; the SQLite database above is unaffected and still contains every annotated variant. See [Filtering report output](usage.md#filtering-report-output).
 
 </details>
 

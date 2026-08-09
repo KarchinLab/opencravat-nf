@@ -42,17 +42,124 @@ Pass `--splitruns` to instead annotate each input row independently and in paral
 
 ### Additional options
 
-| Option                | Description                                                                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules         |
-| --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                                    |
-| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                          |
-| --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                              |
-| --splitruns           | annotate each input row separately (one `oc run` per file) instead of merging all rows into a single combined run; default `false`                      |
-| --outname             | output basename for the merged run when `--splitruns` is false; if unset, a single merged input keeps its own id, multiple inputs default to `combined` |
-| --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                              |
-| --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                                   |
-| --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                                      |
+| Option                | Description                                                                                                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules                                         |
+| --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                                                                    |
+| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                                                          |
+| --report_filter       | path to an OpenCRAVAT filter JSON file, applied when generating reports (requires `--reports`; not supported with `--vcfanno`). See [Filtering report output](#filtering-report-output) |
+| --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                                                              |
+| --splitruns           | annotate each input row separately (one `oc run` per file) instead of merging all rows into a single combined run; default `false`                                                      |
+| --outname             | output basename for the merged run when `--splitruns` is false; if unset, a single merged input keeps its own id, multiple inputs default to `combined`                                 |
+| --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                                                              |
+| --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                                                                   |
+| --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                                                                      |
+
+## Filtering report output
+
+OpenCRAVAT filtering is a post-annotation step: `oc run` always annotates every
+input variant into the SQLite result database first, then applies the filter
+when generating reports (`--reports`) from that database. The SQLite output
+itself is left unfiltered — only the report files (`tsv`/`vcf`/`excel`)
+reflect the filter. Use `--report_filter` to point at a filter file:
+
+```bash
+--report_filter '[path to filter JSON file]'
+```
+
+`--report_filter` requires `--reports` (there is nothing to filter without a
+report format) and is not supported together with `--vcfanno`, which produces
+no SQLite result to filter from.
+
+The filter file is a JSON DSL of nested `and`/`or` rule groups over
+annotation columns, evaluated as SQL against the result database
+(`cravat/cravat_filter.py` in OpenCRAVAT). The rule tree must be nested under
+a top-level `"variant"` key — a filter with `operator`/`rules` (or a bare
+`column`/`test`/`value` rule) at the document root is silently ignored
+(OpenCRAVAT finds no `"variant"` entry to filter on and passes every row
+through unfiltered):
+
+```json
+{
+  "variant": {
+    "operator": "or",
+    "rules": [
+      /* ... */
+    ]
+  }
+}
+```
+
+Any column referenced in the filter must actually be present in the result —
+i.e. its annotator must be included in `--annotators` (or already present via
+`--annotator_lock_file`), or filtering will fail because the column doesn't
+exist.
+
+### Example: coding-change or splice-impactful variants
+
+A common use case is cutting a WGS callset down to variants that are either a
+protein-altering coding change, or intronic with a high-impact
+[SpliceAI](https://github.com/KarchinLab/open-cravat-modules-karchinlab/tree/master/annotators/spliceai)
+score. This keeps a variant if either:
+
+- it's a coding-change variant (missense, stop-gain/loss, frameshift,
+  in-frame indel, start-lost, exon-loss, etc. — `base__so` in the
+  protein-altering set `MIS, STG, STL, FSD, FSI, INI, IND, MLO, EXL, TAB, CSS`;
+  deliberately not including `SYN` (synonymous)), **or**
+- it's intronic (`base__so == "INT"`) **and** has an impactful SpliceAI
+  score — any of the four SpliceAI delta scores (acceptor/donor gain/loss)
+  at or above 0.5, Illumina's recommended cutoff for "splice-altering"
+  (0.2 = high recall, 0.8 = high precision).
+
+```json title="spliceai_or_coding.json"
+{
+  "variant": {
+    "operator": "or",
+    "rules": [
+      {
+        "column": "base__so",
+        "test": "in",
+        "value": ["MIS", "STG", "STL", "FSD", "FSI", "INI", "IND", "MLO", "EXL", "TAB", "CSS"]
+      },
+      {
+        "operator": "and",
+        "rules": [
+          { "column": "base__so", "test": "equals", "value": "INT" },
+          {
+            "operator": "or",
+            "rules": [
+              { "column": "spliceai__ds_ag", "test": "greaterThanEq", "value": 0.5 },
+              { "column": "spliceai__ds_al", "test": "greaterThanEq", "value": 0.5 },
+              { "column": "spliceai__ds_dg", "test": "greaterThanEq", "value": 0.5 },
+              { "column": "spliceai__ds_dl", "test": "greaterThanEq", "value": 0.5 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+A copy of this file ships with the pipeline at
+`assets/report_filters/spliceai_or_coding.json`. Since `spliceai__*` columns
+only exist when the `spliceai` annotator ran, it must be included in
+`--annotators`:
+
+```bash
+nextflow run KarchinLab/opencravat-nf \
+   --input samplesheet.csv \
+   --genome hg38 \
+   --annotators go,spliceai \
+   --reports vcf,tsv \
+   --report_filter assets/report_filters/spliceai_or_coding.json \
+   --outdir ./results \
+   -profile docker
+```
+
+To use a different SpliceAI threshold, copy the file and edit the four
+`0.5` values together — they should stay in sync since they're all the same
+"X" cutoff applied to the four SpliceAI delta scores.
 
 ## Using nf-core/sarek output
 
@@ -240,7 +347,6 @@ OpenCRAVAT run options not available in the pipeline:
 | --filtersql            | too complicated?                                   |
 | --includesample        | too complicated?                                   |
 | --excludesample        | too complicated?                                   |
-| -f FILTERPATH          | too complicated? TODO: get feedback                |
 | --md MD                | no need for nextflow                               |
 | -m MAPPER_NAME         | TODO: get feedback. not many of these?             |
 | -p POSTAGGREGATORS     | TODO: get feedback. not many of these?             |
