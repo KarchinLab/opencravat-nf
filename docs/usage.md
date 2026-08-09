@@ -172,16 +172,24 @@ By default, the pipeline downloads a fresh modules directory into the Nextflow w
 
 When `--save_modules_dir` is set, the modules directory is written to `<outdir>/modules/`.
 
+### How seeding an existing directory works
+
+Any run where `--modules_dir` is set together with `--annotators` or `--annotator_lock_file` needs to install something on top of the existing directory. Rather than mutating that directory in place, the pipeline builds a new `oc-modules` directory in the Nextflow work directory: it seeds it from the existing one, then runs `oc module install` on top.
+
+The seed step itself is a per-file symlink farm (`cp -rs`), not a byte copy: it recreates the real directory structure and, for each file, links to the same on-disk data instead of duplicating content. Symlinks rather than hard links, because `--modules_dir` and the Nextflow work directory are not guaranteed to be on the same filesystem -- hard links fail outright ("Invalid cross-device link") whenever they cross a mount boundary, which is common with network storage, most cloud executors, or simply a `--modules_dir` mounted from a different volume than `-work-dir`. Symlinks have no such restriction. What the seed step costs in practice depends on how Nextflow staged `--modules_dir` into the task in the first place:
+
+- **Default local staging** (`-profile docker`/`singularity`/local or shared-filesystem HPC executors, no remote `-work-dir`): Nextflow stages `--modules_dir` into the task's work directory as a symlink back to the original location -- no data movement. The seed step resolves that staged path to its real, absolute location first (so its own symlinks point directly at the original files and stay valid after this task's work directory is cleaned up) and is then effectively free, even for a directory that reaches hundreds of GB, because it's just adding directory entries.
+- **Remote-storage-backed staging** (e.g. `-work-dir s3://...`, or any setup where `--modules_dir` and the work directory aren't on the same filesystem): Nextflow must first download/materialize the directory into the task's local scratch space before the task runs. That transfer is Nextflow's own input staging and happens regardless of what the pipeline does afterward -- it isn't avoided by anything described here. The seed step still avoids paying for a _second_ local copy on top of that download.
+
+The symlinks are per-file rather than per-directory, and that granularity matters for correctness, not just cost: `oc module install` never edits a module's files in place, only replaces a module wholesale (removes its existing files, moves new ones in). Because every module directory in the seeded copy is a real directory containing symlinked files, that removal only unlinks the copy's own symlinks -- the original file in `--modules_dir` is never touched. Symlinking a whole module directory instead of its individual files would not have this property: `oc module install` would list and delete straight through the directory symlink into the original.
+
 ### Using a lock file with an existing directory
 
-`--annotator_lock_file` can be combined with `--modules_dir`. The pipeline will copy the existing directory and then install the locked annotator versions on top of it. This is useful when you want a reproducible, pinned set of annotators but already have a base directory with genome mappers and other large modules pre-installed.
-
-> [!IMPORTANT]
-> This combination **creates a full copy** of the existing modules directory in the Nextflow work directory before installing. For large directories this temporarily doubles the disk usage. If this is a concern, set `--publish_dir_mode link` (requires work directory and output directory to be on the same filesystem) to avoid duplicating data when saving the result.
+`--annotator_lock_file` can be combined with `--modules_dir`. The pipeline seeds `oc-modules` from the existing directory (see [How seeding an existing directory works](#how-seeding-an-existing-directory-works) above) and installs the locked annotator versions on top of it. This is useful when you want a reproducible, pinned set of annotators but already have a base directory with genome mappers and other large modules pre-installed.
 
 ### Disk space guidance
 
-The modules directory is always assembled in the Nextflow work directory first, then published to `<outdir>/modules/` if `--save_modules_dir` is set. This means you need enough disk space for the work copy plus the saved copy unless you use `--publish_dir_mode link` (hard links, same filesystem) or `--publish_dir_mode move` (no duplication, but breaks `-resume`).
+The modules directory is always assembled in the Nextflow work directory first -- seeded via symlink (see above), so that step itself adds negligible local disk usage beyond whatever staging `--modules_dir` already required -- then published to `<outdir>/modules/` if `--save_modules_dir` is set. Publishing makes a real, independent copy so the saved directory doesn't depend on the work directory surviving `-resume` or `nextflow clean` -- this is where disk usage actually doubles. If that's a concern, use `--publish_dir_mode link` (hard links, so this does require the output directory and work directory to share a filesystem) or `--publish_dir_mode move` (no duplication, but breaks `-resume`).
 
 The recommended workflow for shared or HPC environments is to build the directory once:
 
