@@ -34,11 +34,17 @@ nextflow_process {
 
     test("setup - seed from existing dir") {
 
-        // When an existing modules directory is supplied, setup must copy it
-        // (cp -rL) rather than running `oc module install-base`. With no new
-        // annotators in input[0], no `oc module install` is run either, so the
-        // only work performed is the seed copy. We assert that the seed
-        // contents survive into the output oc-modules directory.
+        // When an existing modules directory is supplied, setup must seed
+        // from it (a per-file symlink farm, cp -rs) rather than running
+        // `oc module install-base`. With no new annotators in input[0], no
+        // `oc module install` is run either, so the only work performed is
+        // the seed. We assert that the seed contents survive into the
+        // output oc-modules directory, and that each file is a symlink
+        // resolving straight to the original fixture -- not a byte copy
+        // (the whole point of seeding this way is to avoid duplicating what
+        // can be a very large directory), and not a link through the
+        // ephemeral staged input name (which would dangle once this task's
+        // work directory is cleaned up).
         when {
             process {
                 """
@@ -55,6 +61,52 @@ nextflow_process {
                 { assert file(process.out.modules_dir[0]).getName() == "oc-modules" },
                 { assert file("${process.out.modules_dir[0]}/.seeded").exists() },
                 { assert file("${process.out.modules_dir[0]}/fakeannotator").exists() },
+                {
+                    def src = file("${projectDir}/modules/local/opencravat/setup/tests/data/seed-modules/fakeannotator")
+                    def dst = file("${process.out.modules_dir[0]}/fakeannotator").toPath()
+                    assert java.nio.file.Files.isSymbolicLink(dst)
+                    def target = java.nio.file.Files.readSymbolicLink(dst).toString()
+                    assert !target.contains("existing-oc-modules")
+                    assert target == src.toPath().toRealPath().toString()
+                },
+                { assert snapshot(process.out.versions).match() }
+            )
+        }
+    }
+
+    test("setup - seed from dir named oc-modules") {
+
+        // Regression test for OC-821: the process always emits its own output
+        // as a directory named "oc-modules", so reusing a prior run's output
+        // as input[1] means the staged input and the seed_cmd's `cp` target
+        // would otherwise share that same name, sending the seed copy into
+        // infinite self-recursion ("File name too long"). The process input
+        // must stage existing_modules_dir under a distinct name so this
+        // source/destination collision can never occur.
+        when {
+            process {
+                """
+                input[0] = []
+                input[1] = file("${projectDir}/modules/local/opencravat/setup/tests/data/oc-modules", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.modules_dir.size() == 1 },
+                { assert file(process.out.modules_dir[0]).getName() == "oc-modules" },
+                { assert file("${process.out.modules_dir[0]}/.seeded").exists() },
+                { assert file("${process.out.modules_dir[0]}/fakeannotator").exists() },
+                {
+                    def src = file("${projectDir}/modules/local/opencravat/setup/tests/data/oc-modules/fakeannotator")
+                    def dst = file("${process.out.modules_dir[0]}/fakeannotator").toPath()
+                    assert java.nio.file.Files.isSymbolicLink(dst)
+                    def target = java.nio.file.Files.readSymbolicLink(dst).toString()
+                    assert !target.contains("existing-oc-modules")
+                    assert target == src.toPath().toRealPath().toString()
+                },
                 { assert snapshot(process.out.versions).match() }
             )
         }
