@@ -26,8 +26,15 @@ process OPENCRAVAT {
         'docker.io/karchinlab/opencravat:3.1.1' }"
 
     input:
-    tuple val(meta), path(vcfs)
+    // Inputs are staged under input/ rather than directly into the work dir.
+    // `oc run -d .` writes its reports (e.g. <prefix>.vcf from vcfreporter)
+    // into the current directory using the run name; if an input file were
+    // staged there under a colliding name, that write would go straight
+    // through the symlink into the source file. Keeping inputs in their own
+    // subdirectory rules that out regardless of run/prefix naming.
+    tuple val(meta), path(vcfs, stageAs: 'input/*')
     path modules_dir // optional: pre-installed OC modules directory; pass [] to use container default
+    path report_filter // optional: OpenCRAVAT filter JSON DSL file, applied when generating reports; pass [] to disable
 
     output:
     tuple val(meta), path("*.sqlite"),      emit: sqlite
@@ -44,10 +51,12 @@ process OPENCRAVAT {
     def prefix = task.ext.prefix ?: "${meta.id}"
     def md_env = modules_dir ? "export OPENCRAVAT_MD=\$PWD/${modules_dir}" : ""
     def input_files = vcfs.join(' ')
+    def filter_arg = report_filter ? "-f ${report_filter}" : ''
     """
     ${md_env}
     oc run -d . \\
         $args \\
+        $filter_arg \\
         --mp $task.cpus \\
         -n ${prefix} \\
         $input_files

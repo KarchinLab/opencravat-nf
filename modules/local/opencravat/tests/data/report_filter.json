@@ -1,0 +1,19 @@
+{
+  "variant": {
+    "operator": "or",
+    "rules": [
+      {
+        "column": "base__so",
+        "test": "in",
+        "value": ["MIS", "STG", "STL", "FSD", "FSI", "INI", "IND", "MLO", "EXL", "TAB", "CSS"]
+      },
+      {
+        "operator": "and",
+        "rules": [
+          { "column": "base__so", "test": "equals", "value": "INT" },
+          { "column": "base__chrom", "test": "equals", "value": "chr20" }
+        ]
+      }
+    ]
+  }
+}

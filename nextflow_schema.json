@@ -129,6 +129,14 @@
                     "description": "Comma-separated report formats to generate (vcf, tsv, excel).",
                     "fa_icon": "fas fa-file-export"
                 },
+                "report_filter": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Path to an OpenCRAVAT filter JSON file, applied when generating reports (oc run -f). Requires --reports.",
+                    "help_text": "OpenCRAVAT filtering is a post-annotation step: annotation always runs against the full input, and the filter is applied only when reports are generated from the annotated result (the SQLite output itself is unfiltered). The filter file is a JSON DSL of nested AND/OR rule groups over annotation columns, nested under a top-level 'variant' key, e.g. `{\"variant\": {\"rules\": [{\"column\": \"base__so\", \"test\": \"equals\", \"value\": \"INT\"}]}}` — a rule tree without the 'variant' wrapper is silently ignored (no filtering applied). See the pipeline usage docs for a worked example filtering on SpliceAI scores.",
+                    "fa_icon": "fas fa-filter"
+                },
                 "vcfanno": {
                     "type": "boolean",
                     "default": false,
