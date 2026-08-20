@@ -83,9 +83,7 @@ through unfiltered):
 {
   "variant": {
     "operator": "or",
-    "rules": [
-      /* ... */
-    ]
+    "rules": [/* ... */]
   }
 }
 ```
