@@ -2,6 +2,14 @@ name: opencravat-nf AWS test
 # This workflow can be triggered manually with the GitHub actions workflow dispatch button.
 # It runs the -profile 'test' on AWS Batch via the Seqera Platform compute environment
 # configured in repo variables TOWER_WORKSPACE_ID / TOWER_COMPUTE_ENV / AWS_S3_BUCKET.
+#
+# Launches directly via the Seqera Platform API (curl) rather than
+# seqeralabs/action-tower-launch: that action masks workflowId/workflowUrl in the job
+# logs by default ("Hide from the logs for Github Actions. Not crucial but good
+# practice." per its own source) even though they're just a run ID and a dashboard
+# link, which made it impossible to surface a working link to the run in the job
+# summary. Rolling our own gives control over that -- only the access token is
+# masked here.
 
 on:
   workflow_dispatch:
@@ -13,32 +21,53 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Launch workflow via Seqera Platform
-        id: seqera_launch
-        uses: seqeralabs/action-tower-launch@51565b514bff1827cf34620de25d0055759f1fc9 # v2
-        with:
-          workspace_id: ${{ vars.TOWER_WORKSPACE_ID }}
-          access_token: ${{ secrets.TOWER_ACCESS_TOKEN }}
-          compute_env: ${{ vars.TOWER_COMPUTE_ENV }}
-          revision: ${{ github.sha }}
-          workdir: s3://${{ vars.AWS_S3_BUCKET }}/github-testing/work/test-${{ github.sha }}
-          parameters: |
-            {
-              "outdir": "s3://${{ vars.AWS_S3_BUCKET }}/github-testing/results/test-${{ github.sha }}"
-            }
-          profiles: test
-
-      # wait: false (the action's default) means this job only confirms Seqera accepted
-      # the launch -- the actual AWS Batch run happens asynchronously and isn't reflected
-      # in this job's outcome. Surface the Seqera run link here since it's otherwise only
-      # visible by downloading the debug log artifact below.
-      - name: Link Seqera Platform run in job summary
+        env:
+          TOWER_ACCESS_TOKEN: ${{ secrets.TOWER_ACCESS_TOKEN }}
+          TOWER_WORKSPACE_ID: ${{ vars.TOWER_WORKSPACE_ID }}
+          TOWER_COMPUTE_ENV: ${{ vars.TOWER_COMPUTE_ENV }}
+          AWS_S3_BUCKET: ${{ vars.AWS_S3_BUCKET }}
+          REVISION: ${{ github.sha }}
+          PIPELINE: https://github.com/${{ github.repository }}
+          # Human-readable org/workspace slug, only used to build the dashboard
+          # link below -- update if the Seqera workspace is ever renamed.
+          SEQERA_ORG: ${{ github.repository_owner }}
+          SEQERA_WORKSPACE: opencravat-test
         run: |
-          echo "Seqera Platform run: [${{ steps.seqera_launch.outputs.workflowId }}](${{ steps.seqera_launch.outputs.workflowUrl }})" >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          echo "::add-mask::$TOWER_ACCESS_TOKEN"
+
+          profile=test
+          workdir="s3://${AWS_S3_BUCKET}/github-testing/work/${profile}-${REVISION}"
+          outdir="s3://${AWS_S3_BUCKET}/github-testing/results/${profile}-${REVISION}"
+          params_json=$(jq -n --arg outdir "$outdir" '{outdir: $outdir}')
+
+          body=$(jq -n \
+            --arg computeEnvId "$TOWER_COMPUTE_ENV" \
+            --arg pipeline "$PIPELINE" \
+            --arg workDir "$workdir" \
+            --arg revision "$REVISION" \
+            --arg paramsText "$params_json" \
+            --argjson profiles "[\"$profile\"]" \
+            '{launch: {computeEnvId: $computeEnvId, pipeline: $pipeline, workDir: $workDir, revision: $revision, configProfiles: $profiles, paramsText: $paramsText}}')
+
+          http_code=$(curl -sS -o seqera_response.json -w '%{http_code}' \
+            -X POST "https://api.cloud.seqera.io/workflow/launch?workspaceId=${TOWER_WORKSPACE_ID}" \
+            -H "Authorization: Bearer ${TOWER_ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "$body")
+
+          if [ "$http_code" -ge 300 ]; then
+            echo "::error::Seqera launch failed (HTTP $http_code): $(jq -r '.message // .' seqera_response.json)"
+            exit 1
+          fi
+
+          workflow_id=$(jq -r '.workflowId' seqera_response.json)
+          workflow_url="https://cloud.seqera.io/orgs/${SEQERA_ORG}/workspaces/${SEQERA_WORKSPACE}/watch/${workflow_id}"
+          echo "Seqera Platform run: [${workflow_id}](${workflow_url})" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         if: always()
         with:
-          name: Seqera Platform debug log file
-          path: |
-            tower_action_*.log
-            tower_action_*.json
+          name: Seqera Platform launch response
+          path: seqera_response.json
+          if-no-files-found: warn
