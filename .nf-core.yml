@@ -28,13 +28,15 @@ lint:
     - docs/images/nf-core-opencravat_logo_light.png
     - docs/images/nf-core-opencravat_logo_dark.png
     - .github/ISSUE_TEMPLATE/config.yml
-    - .github/workflows/awstest.yml
-    - .github/workflows/awsfulltest.yml
     - .github/workflows/branch.yml
     - .github/actions/get-shards/action.yml
     - .github/actions/nf-test/action.yml
   actions_nf_test: false
   included_configs: false
+  # awsfulltest.yml intentionally skips the pull_request_review trigger nf-core's
+  # template expects, so an approved PR doesn't launch a billed AWS Batch run.
+  # It still runs on workflow_dispatch and release.
+  actions_awsfulltest: false
 
 template:
   org: KarchinLab

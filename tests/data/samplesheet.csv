@@ -1,2 +1,2 @@
 input,genome
-tests/data/vcf/test.hg38.vcf,hg38
+https://gist.githubusercontent.com/cvaske/355c375fe3dafb603fcb6ce7080b2bfb/raw/fe3817b1a4d8fdc3fc3a123d0d9e597c67d1d363/test.hg38.vcf,hg38
