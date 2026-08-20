@@ -50,6 +50,7 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 - Updated `subworkflows/nf-core/utils_nextflow_pipeline`, which had drifted one commit behind, and restored a missing `utils_nfcore_pipeline` test fixture pair (`main.workflow.nf.test`/`.snap`) ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
 - Removed a duplicate `.github/CONTRIBUTING.md` entry from `.nf-core.yml`'s `files_unchanged` ignore list (and the file itself, see above)
 - `README.md`: fixed the "contributing guidelines" link, which pointed at the now-removed `.github/CONTRIBUTING.md`, and the nf-core template version badge, which had never been updated past `3.5.2` ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
+- `tests/report_filter.nf.test`: added the missing `versions.yml` snapshot assertion to the `report_filter - stub` test, matching every other pipeline-level test file; `nf-core pipelines lint`'s `nf_test_content` check was failing on it ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
 
 ### `Dependencies`
 

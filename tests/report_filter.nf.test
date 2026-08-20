@@ -22,6 +22,7 @@ nextflow_pipeline {
             assertAll(
                 { assert workflow.success },
                 { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("report_filter - stub - versions") }
             )
         }
     }

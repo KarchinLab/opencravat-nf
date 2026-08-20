@@ -1,0 +1,22 @@
+{
+    "report_filter - stub - versions": {
+        "content": [
+            {
+                "OC_RUN": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.1.1"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat": "v1.0.0dev"
+                }
+            }
+        ],
+        "timestamp": "2026-08-10T11:41:39.147075722",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.4"
+        }
+    }
+}
