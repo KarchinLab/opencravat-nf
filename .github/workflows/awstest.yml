@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Launch workflow via Seqera Platform
+        id: seqera_launch
         uses: seqeralabs/action-tower-launch@51565b514bff1827cf34620de25d0055759f1fc9 # v2
         with:
           workspace_id: ${{ vars.TOWER_WORKSPACE_ID }}
@@ -25,6 +26,14 @@ jobs:
               "outdir": "s3://${{ vars.AWS_S3_BUCKET }}/github-testing/results/test-${{ github.sha }}"
             }
           profiles: test
+
+      # wait: false (the action's default) means this job only confirms Seqera accepted
+      # the launch -- the actual AWS Batch run happens asynchronously and isn't reflected
+      # in this job's outcome. Surface the Seqera run link here since it's otherwise only
+      # visible by downloading the debug log artifact below.
+      - name: Link Seqera Platform run in job summary
+        run: |
+          echo "Seqera Platform run: [${{ steps.seqera_launch.outputs.workflowId }}](${{ steps.seqera_launch.outputs.workflowUrl }})" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         if: always()
