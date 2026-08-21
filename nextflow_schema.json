@@ -169,6 +169,12 @@
                     "default": false,
                     "description": "Save the OpenCRAVAT modules directory to outdir/modules/ for reuse in future runs.",
                     "fa_icon": "fas fa-save"
+                },
+                "oc_store_url": {
+                    "type": "string",
+                    "description": "OpenCRAVAT module store to download modules from. Accepts a store URL, or the shorthands 'us', 'eu', or 'default'.",
+                    "help_text": "OpenCRAVAT's own default store (https://store.opencravat.org, the shorthand 'default') is a single origin web server. The same content is mirrored as AWS Open Data in two region-pinned S3 buckets, which are much faster to pull from cloud compute: 'us' (https://opencravat-store-aws.s3.us-east-1.amazonaws.com) and 'eu' (https://opencravat-store-eu-west-2.s3.eu-west-2.amazonaws.com). Left unset, the pipeline uses 'us', or 'eu' when the run's AWS region (`aws.region` in the Nextflow config, else $AWS_REGION / $AWS_DEFAULT_REGION) starts with 'eu-'. Any other value is used verbatim as the store URL, e.g. for a private mirror. See https://docs.opencravat.org/en/latest/AWS-OpenData.html",
+                    "fa_icon": "fas fa-cloud-download-alt"
                 }
             }
         },

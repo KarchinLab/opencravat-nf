@@ -54,6 +54,41 @@ Pass `--splitruns` to instead annotate each input row independently and in paral
 | --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                                                              |
 | --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                                                                   |
 | --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                                                                      |
+| --oc_store_url        | OpenCRAVAT module store to download from: `us` (default), `eu`, `default`, or a store URL. See [Module store](#module-store)                                                            |
+
+## Module store
+
+OpenCRAVAT modules (base modules, mappers, annotators, reporters) are
+downloaded once per run by `OPENCRAVAT_SETUP`. OpenCRAVAT's own default store,
+`https://store.opencravat.org`, is a single origin web server. The same content
+is mirrored as [AWS Open Data](https://docs.opencravat.org/en/latest/AWS-OpenData.html)
+in two region-pinned S3 buckets, which are much faster to pull from cloud
+compute — a from-scratch setup downloads roughly 1 GB.
+
+This pipeline uses the mirrors by default. With `--oc_store_url` unset it picks:
+
+- the **EU** mirror (`eu-west-2`) when the run's AWS region starts with `eu-`,
+- the **US** mirror (`us-east-1`) otherwise.
+
+The region is read from `aws.region` in the Nextflow config (which a Seqera
+Platform compute environment sets for you), falling back to `$AWS_REGION` /
+`$AWS_DEFAULT_REGION` on the machine running Nextflow. It is resolved once on
+the head node — no task queries the EC2 instance metadata service, which is
+unreachable under default Docker bridge networking and absent outside AWS
+anyway. The chosen store is logged at the start of the run.
+
+Set it explicitly to override:
+
+```bash
+--oc_store_url eu                          # EU mirror (eu-west-2)
+--oc_store_url us                          # US mirror (us-east-1)
+--oc_store_url default                     # OpenCRAVAT's own store.opencravat.org
+--oc_store_url https://oc.example.org/store  # any other mirror, used verbatim
+```
+
+The store only affects where modules are downloaded from; annotation results
+are identical. A run that reuses an existing `--modules_dir` and installs
+nothing new never contacts a store at all.
 
 ## Filtering report output
 

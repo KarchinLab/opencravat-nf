@@ -17,6 +17,38 @@ include { OPENCRAVAT_VCFANNO } from '../modules/local/opencravat/vcfanno/main'
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
+// Resolve which OpenCRAVAT module store to download modules from.
+//
+// OpenCRAVAT's own default (https://store.opencravat.org) is a single origin
+// web server. The same content is mirrored as AWS Open Data in two
+// region-pinned S3 buckets, which are far faster to pull from cloud compute:
+// https://docs.opencravat.org/en/latest/AWS-OpenData.html
+//
+// Neither mirror sits behind a CDN, so the region does matter. It is resolved
+// here on the head node, from the region the run is already configured with,
+// rather than probed per-task from the instance metadata service: IMDS is
+// blocked under the default Docker bridge networking (hop limit 1), is served
+// elsewhere entirely on Fargate, and would add a hang-then-timeout to every
+// local, HPC, and non-AWS run -- a lot of failure surface for what is only a
+// latency optimisation.
+def resolveStoreUrl() {
+    def mirrors = [
+        'us'     : 'https://opencravat-store-aws.s3.us-east-1.amazonaws.com',
+        'eu'     : 'https://opencravat-store-eu-west-2.s3.eu-west-2.amazonaws.com',
+        'default': 'https://store.opencravat.org',
+    ]
+    if (params.oc_store_url) {
+        // A shorthand ('us'/'eu'/'default'), else a store URL used verbatim.
+        def requested = params.oc_store_url.toString()
+        return mirrors.getOrDefault(requested.toLowerCase(), requested)
+    }
+    def region = nextflow.Nextflow.session.config.navigate('aws.region')
+        ?: System.getenv('AWS_REGION')
+        ?: System.getenv('AWS_DEFAULT_REGION')
+        ?: ''
+    return region.toString().startsWith('eu-') ? mirrors.eu : mirrors.us
+}
+
 // Map genome assembly names to the OC mapper modules they require
 def genomeModules(genome) {
     def modules = [
@@ -70,7 +102,9 @@ workflow OPENCRAVAT {
         def ch_seed = params.modules_dir
             ? Channel.value(file(params.modules_dir))
             : Channel.value([])
-        OPENCRAVAT_SETUP(ch_oc_modules, ch_seed)
+        def store_url = resolveStoreUrl()
+        log.info("OpenCRAVAT module store: ${store_url}")
+        OPENCRAVAT_SETUP(ch_oc_modules, ch_seed, Channel.value(store_url))
         ch_modules_dir = OPENCRAVAT_SETUP.out.modules_dir
     } else {
         ch_modules_dir = Channel.value(file(params.modules_dir))
