@@ -20,6 +20,12 @@ input:
   - - modules:
         type: list
         description: List of OpenCRAVAT annotator module names to install
+  - - existing_modules_dir:
+        type: directory
+        description: Existing OpenCRAVAT modules directory to seed the new one from; pass [] to install from scratch
+  - - store_url:
+        type: string
+        description: OpenCRAVAT module store to download modules from; pass '' or null to use the store configured in the container
 
 output:
   - modules_dir:

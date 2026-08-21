@@ -1,0 +1,109 @@
+nextflow_function {
+
+    name "Test function resolveStoreUrl - OpenCRAVAT module store selection"
+    script "../workflows/opencravat.nf"
+    function "resolveStoreUrl"
+    tag "pipeline"
+    tag "oc_store_url"
+
+    //
+    // Unset, outside AWS (or in a US region): the US AWS Open Data mirror.
+    //
+    test("store url - default") {
+
+        when {
+            params {
+                oc_store_url = null
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == "https://opencravat-store-aws.s3.us-east-1.amazonaws.com" }
+            )
+        }
+    }
+
+    //
+    // Unset, with the run configured against an EU AWS region: the EU mirror.
+    // Resolved from aws.region on the head node -- nothing probes the instance
+    // metadata service per task.
+    //
+    test("store url - eu region autodetect") {
+
+        config "./configs/aws_eu.config"
+
+        when {
+            params {
+                oc_store_url = null
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == "https://opencravat-store-eu-west-2.s3.eu-west-2.amazonaws.com" }
+            )
+        }
+    }
+
+    //
+    // A US region is the default anyway, but must not be mistaken for 'eu-'.
+    //
+    test("store url - us region") {
+
+        config "./configs/aws_us.config"
+
+        when {
+            params {
+                oc_store_url = null
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == "https://opencravat-store-aws.s3.us-east-1.amazonaws.com" }
+            )
+        }
+    }
+
+    //
+    // An explicit setting always wins over the region, whether it is one of
+    // the shorthands or a store URL of its own.
+    //
+    test("store url - shorthand overrides region") {
+
+        config "./configs/aws_eu.config"
+
+        when {
+            params {
+                oc_store_url = 'default'
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == "https://store.opencravat.org" }
+            )
+        }
+    }
+
+    test("store url - explicit url") {
+
+        when {
+            params {
+                oc_store_url = 'https://oc-store.example.org/mirror'
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == "https://oc-store.example.org/mirror" }
+            )
+        }
+    }
+}
