@@ -48,9 +48,24 @@ process OPENCRAVAT {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    // meta.id (and therefore prefix, when not overridden by task.ext.prefix) comes
+    // from the samplesheet's runname column or an input filename's basename -- a
+    // plain string, not a `path`-typed input, so it never gets Nextflow's automatic
+    // interpolation escaping. Escape.cli() guards -n against the same
+    // space/shell-metacharacter breakage that input_files below guards against.
+    def prefix = nextflow.util.Escape.cli(task.ext.prefix ?: "${meta.id}")
     def md_env = modules_dir ? "export OPENCRAVAT_MD=\$PWD/${modules_dir}" : ""
-    def input_files = vcfs.join(' ')
+    // Nextflow collapses a single-element List<Path> input to a scalar Path when
+    // binding it to the script variable. Path implements Iterable<Path> over its
+    // own path segments, so vcfs.join(' ') on a lone file silently joined "input"
+    // and the filename as two bogus tokens instead of one real path -- oc run then
+    // got handed a bare directory and a nonexistent top-level filename, produced
+    // an empty result, and still exited 0. Force list semantics unconditionally.
+    // Escape.path() (the same escaping Nextflow applies automatically when a path
+    // variable is interpolated directly, e.g. bare "$vcf") guards against that same
+    // gap reappearing for filenames containing spaces or other shell metacharacters
+    // now that we've built a plain string ourselves via join().
+    def input_files = (vcfs instanceof List ? vcfs : [vcfs]).collect { nextflow.util.Escape.path(it) }.join(' ')
     def filter_arg = report_filter ? "-f ${report_filter}" : ''
     """
     ${md_env}
