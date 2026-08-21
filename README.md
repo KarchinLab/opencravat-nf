@@ -78,6 +78,10 @@ nextflow run KarchinLab/opencravat-nf \
 
 See [docs/usage.md](docs/usage.md) for full details on the sarek input format.
 
+### Module store
+
+OpenCRAVAT modules are downloaded from the [AWS Open Data](https://docs.opencravat.org/en/latest/AWS-OpenData.html) mirror of the OpenCRAVAT store rather than `store.opencravat.org`, which is a single origin server. The `us-east-1` mirror is used by default, or the `eu-west-2` one when the run's AWS region starts with `eu-`. Override with `--oc_store_url us|eu|default|<url>` — see [docs/usage.md](docs/usage.md#module-store).
+
 > [!WARNING]
 > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).
 
@@ -128,7 +132,7 @@ Tests use [nf-test](https://www.nf-test.com) and are split into two sets:
 | Default            | `*.nf.test`      | Stub runs plus one real `cp`-only setup case; no OpenCRAVAT data download | Yes, on every PR                       |
 | Full (integration) | `*.full.nf.test` | Really invokes `oc`; each setup downloads ~1 GB of base modules           | Only when `NFT_FULL_TESTS=true` is set |
 
-The full tests are skipped by default (see the `ignore` list in `nf-test.config`). `oc module install-base` pulls **~980 MB** from `store.opencravat.org`, which unpacks to **~1.8 GB on disk** — mostly the `hg38wgs` (733 MB download) and `hg38` (178 MB download / 728 MB on disk) mappers. That happens once per test setup, and `store.opencravat.org` is a plain origin server rather than a CDN, so throughput is not guaranteed.
+The full tests are skipped by default (see the `ignore` list in `nf-test.config`). `oc module install-base` pulls **~980 MB** from the module store, which unpacks to **~1.8 GB on disk** — mostly the `hg38wgs` (733 MB download) and `hg38` (178 MB download / 728 MB on disk) mappers. That happens once per test setup. The full tests pull from the US AWS Open Data mirror rather than `store.opencravat.org`, which is a plain origin server; neither is behind a CDN, so throughput is not guaranteed either way.
 
 ```bash
 # Default set — what CI runs on every PR

@@ -26,6 +26,7 @@ nextflow_process {
                 """
                 input[0] = ['hg38']
                 input[1] = file("${projectDir}/modules/local/opencravat/setup/tests/data/seed-modules", checkIfExists: true)
+                input[2] = 'https://opencravat-store-aws.s3.us-east-1.amazonaws.com'
                 """
             }
         }
