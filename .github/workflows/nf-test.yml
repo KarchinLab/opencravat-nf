@@ -29,10 +29,15 @@ env:
   # Without a shared conda cache Nextflow builds a full open-cravat env per
   # nf-test work directory -- 15 of them, which exhausts the runner's disk.
   NXF_CONDA_CACHEDIR: ${{ github.workspace }}/.conda
+  # Every nf-test case is its own `nextflow run`, so the "is there a newer
+  # Nextflow?" HTTP check is otherwise paid once per test -- on behalf of a
+  # version the `Install Nextflow` step below pins exactly, and which therefore
+  # could not act on the answer anyway.
+  NXF_DISABLE_CHECK_LATEST: true
 
 jobs:
   nf-test:
-    name: "nf-test | ${{ matrix.profile }}"
+    name: "nf-test | ${{ matrix.profile }} | shard ${{ matrix.shard }}"
     runs-on: ubuntu-latest
     # The default 6 h limit is far too generous: a healthy full run is well
     # under an hour, so this just bounds a stalled store.opencravat.org fetch.
@@ -44,6 +49,29 @@ jobs:
         # out to singularity and conda would triple the ~1 GB-per-setup download
         # and add an image conversion / conda build on top.
         profile: ${{ (github.event_name == 'pull_request' || inputs.full_tests) && fromJson('["docker"]') || fromJson('["docker", "singularity", "conda"]') }}
+        # Shard the default test set across runners. Measured on a green PR run:
+        # 399 s in `Run nf-test`, of which ~262 s is the ~10.5 s fixed cost of a
+        # Nextflow launch paid once per test, ~43 s is the one-time pull of the
+        # 906 MB opencravat image, and only ~90 s is actual task execution. The
+        # job is not doing anything wasteful -- it is paying JVM startup
+        # serially, and parallelism is the only lever on that. Four shards take
+        # the wall clock from ~8 min to ~2.5 min, for ~10 billed runner-minutes
+        # instead of ~7 (each shard re-pulls the image).
+        #
+        # The full set deliberately does NOT shard. nf-test's round-robin
+        # sharding is blind to test cost, and as it happens it lands three of the
+        # four *.full.nf.test cases in shard 1/4 and none at all in 2/4 or 3/4.
+        # That is the worst of both: no wall-clock win, no relief for the disk
+        # budget the full run actually strains (see "CI resource budget" in the
+        # README -- a full run finished with 6.7 GB free), and four ~1 GB image
+        # pulls instead of one. Splitting by cost rather than by count would
+        # have to be a hand-maintained list, re-balanced every time a test is
+        # added; not worth it for four test cases.
+        #
+        # Each value is the whole `i/n` argument rather than just `i`, so the
+        # shard count lives in exactly one place and cannot drift out of sync
+        # with the length of this list.
+        shard: ${{ inputs.full_tests && fromJson('["1/1"]') || fromJson('["1/4", "2/4", "3/4", "4/4"]') }}
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -87,7 +115,7 @@ jobs:
       - name: Run nf-test
         env:
           NFT_FULL_TESTS: ${{ inputs.full_tests }}
-        run: nf-test test --profile ${{ matrix.profile }} --ci
+        run: nf-test test --profile ${{ matrix.profile }} --shard ${{ matrix.shard }} --ci
 
       # Disk, not memory, is the scarce resource here: the conda profile has
       # already run the runner out of space mid-install. Always record it, and
