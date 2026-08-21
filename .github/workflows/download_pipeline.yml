@@ -49,9 +49,6 @@ jobs:
       - name: Install Nextflow
         uses: nf-core/setup-nextflow@893c28b667aedeba26e37f296d260ccc5bc4d914 # v3
 
-      - name: Disk space cleanup
-        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
-
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
         with:
           python-version: "3.14"
@@ -142,6 +139,21 @@ jobs:
           else
             echo "The pipeline can be downloaded successfully!"
           fi
+
+      # The nf-core template runs jlumbroso/free-disk-space before the download.
+      # It spent ~141 s -- 57% of this job -- deleting the runner's preinstalled
+      # Android SDK, .NET, GHC and assorted apt packages to free ~26 GB. That is
+      # sized for a pipeline pulling dozens of containers; this one pulls exactly
+      # one, open-cravat-3.1.1--pyhdfd78af_0.img at 1.09 GiB, onto a runner that
+      # starts with ~14 GB free. For comparison the nf-test job does no cleanup
+      # at all, pulls the 2.25 GB Docker image, and still ends at 12 GB free.
+      #
+      # So the cleanup is dropped and the headroom is reported instead, the same
+      # way nf-test.yml does it: if a future container really does strain the
+      # runner, it shows up here as a number rather than as a mystery ENOSPC.
+      - name: Report disk usage
+        if: ${{ always() }}
+        run: df -h /
 
       - name: Upload Nextflow logfile for debugging purposes
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7

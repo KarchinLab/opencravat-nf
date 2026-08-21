@@ -164,6 +164,8 @@ Which profiles CI exercises depends on how the run was triggered:
 
 So a dispatch with the box **unchecked** is how you exercise the `singularity` and `conda` profiles, which otherwise only run at release time.
 
+The default set is sharded across four parallel runners (`nf-test --shard i/4`), so a pull request reports four checks — `nf-test | docker | shard 1/4` through `shard 4/4` — rather than one. Nearly all of the wall clock is Nextflow's ~10.5 s of JVM and pipeline startup, paid once per test case and not overlappable within a single run, so splitting the cases across machines is the only lever on it: ~8 minutes becomes ~2.5, at the cost of each runner pulling the OpenCRAVAT image. Full runs are **not** sharded; the reasoning is in a comment on the `shard` matrix axis in `.github/workflows/nf-test.yml`.
+
 ### CI resource budget
 
 A standard GitHub-hosted `ubuntu-latest` runner on a private repository provides **2 CPUs and 8 GB RAM**. Both `conf/test.config` and `tests/nextflow.config` therefore cap `resourceLimits` at 2 CPUs / 6 GB. Nextflow refuses to launch a task whose requirement exceeds the machine, so raising these breaks CI even for stub tests — that is what the 15 GB cap used to do to `OPENCRAVAT_VCFANNO` (`process_medium`, 36 GB, capped to 15 GB, against 7.8 GB available).
