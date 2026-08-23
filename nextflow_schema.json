@@ -143,19 +143,35 @@
                     "description": "Use fast VCF-only annotation mode (no SQLite output). Requires VCF input.",
                     "fa_icon": "fas fa-bolt"
                 },
-                "splitruns": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "Annotate each input row separately (one 'oc run' invocation per file) instead of merging all rows into a single combined run.",
-                    "help_text": "By default (false), all rows in the samplesheet — or all files discovered via --input_format sarek/raredisease/oncoanalyser — are combined into a single 'oc run' invocation, producing one merged SQLite output named using --outname. Set --splitruns true to instead annotate each input file independently and in parallel, producing one separate output per row (the pipeline's pre-v1.0.0 behavior). This option has no effect in --vcfanno mode, which always processes each input file independently regardless of --splitruns.",
+                "batch_size": {
+                    "type": "integer",
+                    "default": 0,
+                    "minimum": 0,
+                    "description": "Number of input files per 'oc run' invocation (batch). 0 (default) puts every input in a single batch - the pipeline's original merged behavior. 1 annotates each input file independently and in parallel.",
+                    "help_text": "Input rows are grouped into batches of --batch_size input files each, and each batch is annotated with its own 'oc run' invocation. The default, 0, puts every row into a single batch (one 'oc run' call covering the whole samplesheet). --batch_size 1 annotates every input file independently and in parallel - the pipeline's pre-v1.0.0 behavior. Values greater than 1 split the samplesheet into that many files per batch. See --merge for what happens to batch outputs afterward. This option has no effect in --vcfanno mode, which always processes each input file independently.",
                     "fa_icon": "fas fa-object-ungroup"
+                },
+                "merge": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Combine all batch outputs into a single merged SQLite result (named via --outname) after annotation. Set to false to keep each batch's output separate.",
+                    "help_text": "When true (default), every batch's SQLite output is combined with 'oc util mergesqlite' into one result named using --outname, and reports (--reports) are generated from that merged result. When false, each batch's output is kept separate and reported on independently - with --batch_size 1 this reproduces the pipeline's pre-v1.0.0 per-file behavior. Has no effect in --vcfanno mode.",
+                    "fa_icon": "fas fa-object-group"
                 },
                 "outname": {
                     "type": "string",
                     "pattern": "^\\S+$",
-                    "description": "Output basename (meta.id) used for the merged annotation run when --splitruns is false. If unset, a single merged input keeps its own id; a merge of multiple inputs defaults to 'combined'.",
+                    "description": "Output basename (meta.id) used for the merged annotation run when --merge is true. If unset, a single merged input keeps its own id; a merge of multiple inputs defaults to 'combined'.",
                     "errorMessage": "--outname cannot contain spaces",
                     "fa_icon": "fas fa-file-signature"
+                },
+                "casecontrol_cohorts": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Path to a case/control cohorts file, applied to the merged result as the 'casecontrol' postaggregator's cohorts module option. Requires --batch_size 1 and an explicit 'label' column value on every samplesheet row.",
+                    "help_text": "Whitespace-delimited 'sample_id case|control' file, matched against the merged result's actual base__sample_id values (i.e. after labeling: '<label>__<original_sample_id>' for a single-sample input file). Because the final sample-ID prefix must be known in advance to write this file correctly, --casecontrol_cohorts requires --batch_size 1 (each input file its own batch) and every samplesheet row to set 'label' explicitly - the pipeline errors otherwise. --batch_size 1 specifically (not 0, not larger) is required: it's the only mode where 'label' produces the clean '<label>__<sample_id>' form via mergesqlite's path:label; any other batch size either never merges (0) or lets OpenCRAVAT's own converter prefix sample IDs from batch file names instead, which is less predictable and would require duplicating this option into a second command. See the pipeline usage docs for a worked example.",
+                    "fa_icon": "fas fa-people-arrows"
                 },
                 "modules_dir": {
                     "type": "string",

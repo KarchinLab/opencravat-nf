@@ -10,17 +10,13 @@
                         "test.sqlite:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
-                "1": [],
-                "2": [],
-                "3": [],
-                "4": [
+                "1": [
                     [
                         "OPENCRAVAT",
                         "opencravat",
                         "3.1.1"
                     ]
                 ],
-                "excel_reports": [],
                 "sqlite": [
                     [
                         {
@@ -29,8 +25,6 @@
                         "test.sqlite:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
-                "tsv_reports": [],
-                "vcf_reports": [],
                 "versions": [
                     [
                         "OPENCRAVAT",
@@ -40,7 +34,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-06-22T14:27:37.716274371",
+        "timestamp": "2026-08-21T12:14:03.718921973",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
@@ -58,23 +52,11 @@
                     ]
                 ],
                 "1": [
-                    
-                ],
-                "2": [
-                    
-                ],
-                "3": [
-                    
-                ],
-                "4": [
                     [
                         "OPENCRAVAT",
                         "opencravat",
                         "3.1.1"
                     ]
-                ],
-                "excel_reports": [
-                    
                 ],
                 "sqlite": [
                     [
@@ -83,12 +65,6 @@
                         },
                         "combined.sqlite:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
-                ],
-                "tsv_reports": [
-                    
-                ],
-                "vcf_reports": [
-                    
                 ],
                 "versions": [
                     [
@@ -99,7 +75,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-08-05T17:56:15.194497808",
+        "timestamp": "2026-08-21T12:14:14.30963856",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"

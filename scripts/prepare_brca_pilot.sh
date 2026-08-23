@@ -195,12 +195,12 @@ maf2vcf.pl \
 # ---- 5. samplesheet.csv --------------------------------------------------
 echo "[5/5] Writing samplesheet.csv..."
 {
-  echo "input,genome,runname,format"
+  echo "input,genome,label,format"
   # maf2vcf.pl --per-tn-vcfs also writes one merged multi-sample VCF named
   # after the input MAF (subset.vcf) alongside the per-pair ones — skip it.
   find "${OUTDIR}/vcf" -maxdepth 1 -name '*_vs_*.vcf' | sort | while read -r vcf; do
-    runname="$(basename "$vcf" .vcf)"
-    echo "$(realpath "$vcf"),hg19,${runname},vcf"
+    label="$(basename "$vcf" .vcf)"
+    echo "$(realpath "$vcf"),hg19,${label},vcf"
   done
 } > "${OUTDIR}/samplesheet.csv"
 

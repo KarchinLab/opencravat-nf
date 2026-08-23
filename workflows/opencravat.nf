@@ -7,9 +7,10 @@ include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_opencravat_pipeline'
 
-include { OPENCRAVAT_SETUP   } from '../modules/local/opencravat/setup/main'
-include { OPENCRAVAT as OC_RUN } from '../modules/local/opencravat/main'
-include { OPENCRAVAT_VCFANNO } from '../modules/local/opencravat/vcfanno/main'
+include { OPENCRAVAT_SETUP       } from '../modules/local/opencravat/setup/main'
+include { OPENCRAVAT as OC_BATCH } from '../modules/local/opencravat/main'
+include { OPENCRAVAT_MERGEREPORT } from '../modules/local/opencravat/mergereport/main'
+include { OPENCRAVAT_VCFANNO     } from '../modules/local/opencravat/vcfanno/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -117,45 +118,143 @@ workflow OPENCRAVAT {
         OPENCRAVAT_VCFANNO(ch_samplesheet, ch_modules_dir)
     } else {
         //
-        // Build the oc-run input channel. oc run natively accepts multiple input
-        // files in a single invocation, so by default (--splitruns false) every
-        // row is combined into one merged run named by --outname. Pass
-        // --splitruns to instead annotate each row separately, as its own
-        // parallel oc-run invocation (the pipeline's original behavior).
+        // Compute one merge-label per row (samplesheet 'label' column, or an
+        // auto-uniquified input basename), then group rows into --batch_size
+        // batches. Every row passes through this single .toList().flatMap()
+        // pass -- same validate-inside-the-channel-closure style the logic
+        // it replaces already used.
         //
-        def ch_oc_input = params.splitruns
-            ? ch_samplesheet.map { meta, input -> [ meta, [ input ] ] }
-            : ch_samplesheet
-                .toList()
-                .map { rows ->
-                    if (rows.isEmpty()) {
+        def ch_batches = ch_samplesheet
+            .toList()
+            .flatMap { rows ->
+                if (rows.isEmpty()) {
+                    error(
+                        "No input rows found in the samplesheet. Provide at least one input file."
+                    )
+                }
+
+                if (params.casecontrol_cohorts) {
+                    def missing = rows.findAll { meta, _input -> !meta.label }.collect { it[0].id }
+                    if (missing) {
                         error(
-                            "No input rows found in the samplesheet. Provide at least one input file."
+                            "--casecontrol_cohorts requires every samplesheet row to set 'label' " +
+                            "explicitly (missing for: ${missing.join(', ')})."
                         )
                     }
-                    def genomes = rows.collect { it[0].genome ?: params.genome }.unique()
+                }
+
+                // label = explicit samplesheet 'label' column (must be globally
+                // unique -- a repeat is a user typo, not ours to silently fix), or
+                // the input file's basename, auto-suffixed against every label
+                // already claimed until unique (never a hard error -- this is the
+                // fallback path precisely because the user didn't ask for a
+                // specific name).
+                def claimed = [] as Set
+                def dupes = [] as Set
+                rows.each { meta, _input ->
+                    if (meta.label && !claimed.add(meta.label)) dupes << meta.label
+                }
+                if (dupes) {
+                    error(
+                        "Duplicate 'label' value(s) in the samplesheet: ${dupes.join(', ')}. " +
+                        "Each row's label must be unique."
+                    )
+                }
+                def labeled_rows = rows.collect { meta, input ->
+                    def label = meta.label
+                    if (!label) {
+                        def base = file(input).baseName
+                        // Nextflow's script DSL doesn't support `while`, so the search for a
+                        // free "<base>-<n>" suffix is a bounded findResult instead: at most
+                        // rows.size() rows can ever be claimed, so at most rows.size() distinct
+                        // suffixes are ever needed to find one that's free (pigeonhole).
+                        label = claimed.contains(base)
+                            ? (2..(rows.size() + 1)).findResult { n ->
+                                claimed.contains("${base}-${n}") ? null : "${base}-${n}"
+                              }
+                            : base
+                        claimed.add(label)
+                        if (label != base) {
+                            log.warn(
+                                "No 'label' set for input '${input}'; auto-assigned '${label}' " +
+                                "(its basename '${base}' collided with another row's label) to keep " +
+                                "merged sample IDs unique. Set the samplesheet 'label' column to control this."
+                            )
+                        }
+                    }
+                    [ meta + [label: label], input ]
+                }
+
+                // --outname names the single final result. Left unset, a
+                // single-input samplesheet keeps its own id (indistinguishable
+                // from a one-row --batch_size 1 run); only an actual multi-input
+                // merge falls back to "combined".
+                def final_id = params.outname ?: (rows.size() == 1 ? rows[0][0].id : 'combined')
+
+                def batch_size = params.batch_size ?: labeled_rows.size()
+                def batches = labeled_rows.collate(batch_size)
+                def multi_batch = batches.size() > 1
+
+                batches.withIndex(1).collect { batch, idx ->
+                    def genomes = batch.collect { it[0].genome ?: params.genome }.unique()
                     if (genomes.size() > 1) {
                         error(
-                            "Cannot merge inputs into a single OpenCRAVAT run (--splitruns is false, the default): " +
-                            "input rows resolve to different genome assemblies (${genomes.join(', ')}). " +
-                            "Make sure --genome and/or the samplesheet's per-row 'genome' column agree so all " +
-                            "rows share one assembly, or pass --splitruns true to annotate each input file separately."
+                            "Cannot batch these inputs into a single OpenCRAVAT run: input rows resolve " +
+                            "to different genome assemblies (${genomes.join(', ')}). Make sure --genome " +
+                            "and/or the samplesheet's per-row 'genome' column agree so every row in a " +
+                            "batch shares one assembly, or lower --batch_size so mismatched rows land in " +
+                            "separate batches."
                         )
                     }
-                    // --outname names the merged run explicitly. Left unset, a single merged
-                    // input keeps its own id (indistinguishable from --splitruns for one file);
-                    // only an actual multi-file merge falls back to "combined".
-                    def id = params.outname ?: (rows.size() == 1 ? rows[0][0].id : 'combined')
-                    def merged_meta = [ id: id ]
-                    if (genomes[0]) merged_meta.genome = genomes[0]
-                    [ merged_meta, rows.collect { it[1] } ]
+                    def batch_meta = [
+                        // Not merged (just one batch overall): keep the single final id.
+                        // A single-file batch keeps that row's own id (matches the
+                        // pipeline's pre-v1.0.0 per-file behavior at --batch_size 1). Only
+                        // a genuine multi-file batch has no natural per-row id to reuse.
+                        id: !multi_batch ? final_id : (batch.size() == 1 ? batch[0][0].id : "batch${idx}"),
+                        final_id: final_id,
+                        // A batch's own postaggregators (tagsampler, casecontrol, varmeta,
+                        // vcfinfo) can only be deferred to OPENCRAVAT_MERGEREPORT when a real
+                        // multi-database merge is actually going to follow -- 'oc util
+                        // mergesqlite' refuses fewer than 2 input databases, so a lone batch
+                        // (multi_batch false) has nowhere else to compute them.
+                        skip_postaggregator: multi_batch && params.merge,
+                        // Only meaningful (non-null) for a single-file batch: the label
+                        // OPENCRAVAT_MERGEREPORT passes as mergesqlite's 'path:label' suffix.
+                        // Multi-file batches already disambiguated internally (OPENCRAVAT's
+                        // own per-file relabeling), so they need no label at merge time.
+                        merge_label: batch.size() == 1 ? batch[0][0].label : null,
+                    ]
+                    if (genomes[0]) batch_meta.genome = genomes[0]
+                    def labels = batch.collect { it[0].label }
+                    [ batch_meta, batch.collect { it[1] }, labels ]
                 }
+            }
+
+        OC_BATCH(ch_batches, ch_modules_dir)
+
+        //
+        // Finalize: merge every batch's output into one result (--merge true,
+        // default) or report on each batch independently (--merge false).
+        // Either way, OPENCRAVAT_MERGEREPORT is what actually generates
+        // reports now -- OC_BATCH only ever produces sqlite.
+        //
+        def ch_merged_sqlite = OC_BATCH.out.sqlite
+            .map { meta, sqlite -> [ meta.final_id, sqlite, meta.merge_label ] }
+            .toList()
+            .map { rows -> [ [id: rows[0][0]], rows.collect { it[1] }, rows.collect { it[2] } ] }
+        def ch_percall_sqlite = OC_BATCH.out.sqlite
+            .map { meta, sqlite -> [ meta, [ sqlite ], [ meta.merge_label ] ] }
+        def ch_mergereport_input = params.merge ? ch_merged_sqlite : ch_percall_sqlite
 
         def ch_report_filter = params.report_filter
             ? Channel.value(file(params.report_filter))
             : Channel.value([])
+        def ch_casecontrol_cohorts = params.casecontrol_cohorts
+            ? Channel.value(file(params.casecontrol_cohorts))
+            : Channel.value([])
 
-        OC_RUN(ch_oc_input, ch_modules_dir, ch_report_filter)
+        OPENCRAVAT_MERGEREPORT(ch_mergereport_input, ch_modules_dir, ch_report_filter, ch_casecontrol_cohorts)
     }
 
     //

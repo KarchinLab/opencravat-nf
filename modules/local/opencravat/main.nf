@@ -1,52 +1,32 @@
-// TODO nf-core: If in doubt look at other nf-core/modules to see how we are doing things! :)
-//               https://github.com/nf-core/modules/tree/master/modules/nf-core/
-//               You can also ask for help via your pull request or on the #modules channel on the nf-core Slack workspace:
-//               https://nf-co.re/join
-// TODO nf-core: A module file SHOULD only define input and output files as command-line parameters.
-//               All other parameters MUST be provided using the "task.ext" directive, see here:
-//               https://www.nextflow.io/docs/latest/process.html#ext
-//               where "task.ext" is a string.
-//               Any parameters that need to be evaluated in the context of a particular sample
-//               e.g. single-end/paired-end data MUST also be defined and evaluated appropriately.
-// TODO nf-core: Software that can be piped together SHOULD be added to separate module files
-//               unless there is a run-time, storage advantage in implementing in this way
-//               e.g. it's ok to have a single module for bwa to output BAM instead of SAM:
-//                 bwa mem | samtools view -B -T ref.fasta
-// TODO nf-core: Optional inputs are not currently supported by Nextflow. However, using an empty
-//               list (`[]`) instead of a file can be used to work around this issue.
-
 process OPENCRAVAT {
     tag "$meta.id"
     label 'process_single'
 
-    // TODO nf-core: See section in main README for further information regarding finding and adding container addresses to the section below.
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/open-cravat:3.1.1--pyhdfd78af_0':
         'docker.io/karchinlab/opencravat:3.1.1' }"
 
     input:
-    // Inputs are staged under input/ rather than directly into the work dir.
-    // `oc run -d .` writes its reports (e.g. <prefix>.vcf from vcfreporter)
-    // into the current directory using the run name; if an input file were
-    // staged there under a colliding name, that write would go straight
-    // through the symlink into the source file. Keeping inputs in their own
-    // subdirectory rules that out regardless of run/prefix naming.
-    tuple val(meta), path(vcfs, stageAs: 'input/*')
+    // Staged under input/, not the work dir directly: `oc run -d .` writes
+    // its output sqlite there by run name, and a same-named input would be
+    // overwritten through the symlink otherwise.
+    tuple val(meta), path(vcfs, stageAs: 'input/*'), val(labels)
     path modules_dir // optional: pre-installed OC modules directory; pass [] to use container default
-    path report_filter // optional: OpenCRAVAT filter JSON DSL file, applied when generating reports; pass [] to disable
 
     output:
-    tuple val(meta), path("*.sqlite"),      emit: sqlite
-    tuple val(meta), path("*.variant.tsv"), optional: true, emit: tsv_reports
-    tuple val(meta), path("*.vcf"),         optional: true, emit: vcf_reports
-    tuple val(meta), path("*.xlsx"),        optional: true, emit: excel_reports
+    tuple val(meta), path("*.sqlite"), emit: sqlite
     tuple val(task.process), val('opencravat'), eval('oc version'), emit: versions, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
+    // Nextflow can collapse a single-element path(...) value to a bare Path
+    // instead of a List (seen in nf-test unit tests). Normalize so
+    // .size()/.transpose()/.join() below are safe either way.
+    def vcf_list = vcfs instanceof List ? vcfs : [vcfs]
+    def label_list = labels instanceof List ? labels : [labels]
     def args = task.ext.args ?: ''
     // meta.id (and therefore prefix, when not overridden by task.ext.prefix) comes
     // from the samplesheet's runname column or an input filename's basename -- a
@@ -55,30 +35,47 @@ process OPENCRAVAT {
     // space/shell-metacharacter breakage that input_files below guards against.
     def prefix = nextflow.util.Escape.cli(task.ext.prefix ?: "${meta.id}")
     def md_env = modules_dir ? "export OPENCRAVAT_MD=\$PWD/${modules_dir}" : ""
-    // Nextflow collapses a single-element List<Path> input to a scalar Path when
-    // binding it to the script variable. Path implements Iterable<Path> over its
-    // own path segments, so vcfs.join(' ') on a lone file silently joined "input"
-    // and the filename as two bogus tokens instead of one real path -- oc run then
-    // got handed a bare directory and a nonexistent top-level filename, produced
-    // an empty result, and still exited 0. Force list semantics unconditionally.
-    // Escape.path() (the same escaping Nextflow applies automatically when a path
-    // variable is interpolated directly, e.g. bare "$vcf") guards against that same
-    // gap reappearing for filenames containing spaces or other shell metacharacters
-    // now that we've built a plain string ourselves via join().
-    def input_files = (vcfs instanceof List ? vcfs : [vcfs]).collect { nextflow.util.Escape.path(it) }.join(' ')
-    def filter_arg = report_filter ? "-f ${report_filter}" : ''
+    // Reports run downstream in OPENCRAVAT_MERGEREPORT; this process only
+    // produces sqlite. Postaggregators defer there too, but only when a
+    // real merge (>=2 dbs) follows (meta.skip_postaggregator) - otherwise they run here.
+    def skip_arg = meta.skip_postaggregator ? '--skip postaggregator' : ''
+    // OpenCRAVAT prefixes sample_id by each file's OS basename when a batch
+    // has >1 file (cravat_convert.py) - collision-prone across directories,
+    // so inputs are relabeled first, keeping their extension for format detection.
+    def multi_file = vcf_list.size() > 1
+    def relabeled = multi_file
+        ? [vcf_list, label_list].transpose().collect { vcf, label ->
+            // Must match workflows/opencravat.nf's baseName-based label
+            // fallback, or leftover dots duplicate (e.g. "test.hg38.vcf" ->
+            // "test.hg38.hg38.vcf").
+            def ext = vcf.name.substring(vcf.baseName.length())
+            "relabeled/${label}${ext}"
+          }
+        : vcf_list
+    def relabel_cmds = multi_file
+        ? (['mkdir -p relabeled'] + [vcf_list, relabeled].transpose().collect { vcf, staged ->
+            "ln -s \"\$PWD/${vcf}\" \"${staged}\""
+          }).join('\n    ')
+        : ''
+    // relabeled is either vcf_list itself (single-file batch: real Path objects,
+    // built into the command string by hand so it skips Nextflow's automatic
+    // interpolation escaping -- Escape.path() replaces that) or our own
+    // already-quoted "relabeled/..." strings (multi-file batch).
+    def input_files = multi_file
+        ? relabeled.join(' ')
+        : relabeled.collect { nextflow.util.Escape.path(it) }.join(' ')
     """
     ${md_env}
+    ${relabel_cmds}
     oc run -d . \\
         $args \\
-        $filter_arg \\
+        $skip_arg \\
         --mp $task.cpus \\
         -n ${prefix} \\
         $input_files
     """
 
     stub:
-    def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.sqlite

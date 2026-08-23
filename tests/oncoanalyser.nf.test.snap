@@ -2,7 +2,10 @@
     "oncoanalyser - stub - versions": {
         "content": [
             {
-                "OC_RUN": {
+                "OC_BATCH": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
                     "opencravat": "3.1.1"
                 },
                 "OPENCRAVAT_SETUP": {
@@ -13,7 +16,7 @@
                 }
             }
         ],
-        "timestamp": "2026-06-29T07:43:27.196676457",
+        "timestamp": "2026-08-21T12:08:28.415893801",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"

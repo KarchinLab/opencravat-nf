@@ -1,0 +1,76 @@
+nextflow_process {
+
+    name "Test Process OPENCRAVAT_MERGEREPORT"
+    script "../main.nf"
+    process "OPENCRAVAT_MERGEREPORT"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_local"
+    tag "opencravat"
+
+    // Content doesn't matter for these -stub tests, only that the staged
+    // input files exist -- any fixture VCF stands in for a per-batch sqlite.
+    test("single db - report-only, no merge - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    [ file("${projectDir}/tests/data/vcf/test.hg38.vcf", checkIfExists: true) ],
+                    [ null ],
+                ]
+                input[1] = []
+                input[2] = []
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                // a single input db has nothing to merge (mergesqlite refuses
+                // fewer than 2 paths) and was already published by OC_BATCH,
+                // so this process doesn't re-emit it
+                { assert process.out.sqlite.size() == 0 },
+                { assert snapshot(process.out.versions).match() }
+            )
+        }
+    }
+
+    test("two dbs - merge - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'combined' ],
+                    [
+                        file("${projectDir}/tests/data/vcf/test.hg38.vcf", checkIfExists: true),
+                        file("${projectDir}/tests/data/vcf/test.vcf", checkIfExists: true),
+                    ],
+                    [ 'test.hg38', 'test' ],
+                ]
+                input[1] = []
+                input[2] = []
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.sqlite.size() == 1 },
+                { assert process.out.sqlite[0][1] ==~ ".*/combined\\.sqlite" },
+                { assert snapshot(process.out.versions).match() }
+            )
+        }
+    }
+}

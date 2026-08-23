@@ -2,7 +2,10 @@
     "raredisease - stub - versions": {
         "content": [
             {
-                "OC_RUN": {
+                "OC_BATCH": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
                     "opencravat": "3.1.1"
                 },
                 "OPENCRAVAT_SETUP": {
@@ -13,7 +16,7 @@
                 }
             }
         ],
-        "timestamp": "2026-06-29T07:43:49.591594077",
+        "timestamp": "2026-08-21T12:08:52.032142273",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"

@@ -1,0 +1,77 @@
+nextflow_pipeline {
+
+    name "Test pipeline - batching (--batch_size / --merge)"
+    script "../main.nf"
+    tag "pipeline"
+    tag "batching"
+
+    test("batch_size 1, merge false - single row - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet.csv"
+                batch_size = 1
+                merge      = false
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("batch_size 1, merge false - single row - stub - versions") },
+            )
+        }
+    }
+
+    test("batch_size 1, merge false - two rows - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet_merge.csv"
+                batch_size = 1
+                merge      = false
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                // each row produced its own separate output instead of being merged
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert file("${params.outdir}/opencravat/test.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/combined.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("batch_size 1, merge false - two rows - stub - versions") },
+            )
+        }
+    }
+
+    test("batch_size 1, merge true (default merge) - two rows - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet_merge.csv"
+                batch_size = 1
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                // both rows ran as their own parallel batch, then merged into one result
+                { assert file("${params.outdir}/opencravat/combined.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/test.sqlite").exists() },
+            )
+        }
+    }
+}
