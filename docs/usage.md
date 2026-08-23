@@ -52,21 +52,21 @@ Setting `label` explicitly is required if you want to predict the final `sample_
 
 ### Additional options
 
-| Option                | Description                                                                                                                                                                             |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules                                         |
-| --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                                                                    |
-| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                                                          |
-| --report_filter       | path to an OpenCRAVAT filter JSON file, applied when generating reports (requires `--reports`; not supported with `--vcfanno`). See [Filtering report output](#filtering-report-output) |
-| --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                                                              |
+| Option                | Description                                                                                                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules                                                             |
+| --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                                                                                        |
+| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                                                                              |
+| --report_filter       | path to an OpenCRAVAT filter JSON file, applied when generating reports (requires `--reports`; not supported with `--vcfanno`). See [Filtering report output](#filtering-report-output)                     |
+| --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                                                                                  |
 | --batch_size          | number of input files per `oc run` invocation (batch); default `0` puts every input in one batch, `1` annotates each independently and in parallel                                                          |
 | --merge               | combine all batch outputs into one merged result (default `true`); `false` keeps each batch's output separate                                                                                               |
 | --outname             | output basename for the merged result when `--merge` is true; if unset, a single input keeps its own id, multiple inputs default to `combined`                                                              |
 | --casecontrol_cohorts | path to a case/control cohorts file for the `casecontrol` postaggregator; requires `--batch_size 1`, `--merge true`, and an explicit `label` on every row. See [Case/control cohorts](#casecontrol-cohorts) |
-| --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                                                              |
-| --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                                                                   |
-| --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                                                                      |
-| --oc_store_url        | OpenCRAVAT module store to download from: `us` (default), `eu`, `default`, or a store URL. See [Module store](#module-store)                                                            |
+| --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                                                                                  |
+| --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                                                                                       |
+| --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                                                                                          |
+| --oc_store_url        | OpenCRAVAT module store to download from: `us` (default), `eu`, `default`, or a store URL. See [Module store](#module-store)                                                                                |
 
 ## Module store
 

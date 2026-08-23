@@ -1,0 +1,93 @@
+nextflow_process {
+
+    // Full test: really runs `oc report -f`. Setup pays the same ~1.8 GB
+    // base-module download as main.full.nf.test, plus a real OPENCRAVAT run
+    // to produce a real sqlite to report on -- gated behind
+    // NFT_FULL_TESTS=true too, see the `ignore` list in nf-test.config.
+
+    name "Test Process OPENCRAVAT_MERGEREPORT - report_filter"
+    script "../main.nf"
+    process "OPENCRAVAT_MERGEREPORT"
+    config "./report_filter.nextflow.config"
+
+    tag "modules"
+    tag "modules_local"
+    tag "opencravat"
+    tag "full"
+
+    setup {
+        run("OPENCRAVAT_SETUP") {
+            script "../../setup/main.nf"
+            process {
+                """
+                input[0] = ['hg38', 'hg38wgs', 'tsvreporter']
+                input[1] = []
+                input[2] = 'https://opencravat-store-aws.s3.us-east-1.amazonaws.com'
+                """
+            }
+        }
+        run("OPENCRAVAT") {
+            script "../../main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'test', skip_postaggregator: false ],
+                    [ file("${projectDir}/tests/data/vcf/test.hg38.vcf", checkIfExists: true) ],
+                    [ null ],
+                ]
+                input[1] = OPENCRAVAT_SETUP.out.modules_dir
+                """
+            }
+        }
+    }
+
+    test("report_filter - keeps only matching variants") {
+
+        when {
+            process {
+                """
+                input[0] = OPENCRAVAT.out.sqlite.map { meta, sqlite -> [ meta, [ sqlite ], [ null ] ] }
+                input[1] = OPENCRAVAT_SETUP.out.modules_dir
+                input[2] = file("${projectDir}/modules/local/opencravat/tests/data/report_filter.json", checkIfExists: true)
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            // Check the channel actually holds a report before indexing into
+            // it -- a run that silently fails to produce one previously
+            // surfaced here as a bare NullPointerException instead of a
+            // readable assertion failure.
+            assert process.out.tsv_reports.size() == 1
+            def lines = path(process.out.tsv_reports[0][1]).readLines().findAll { !it.startsWith('#') }
+            // split(..., -1) keeps empty trailing/middle fields (e.g. an
+            // intronic variant's blank coding/achange columns); tokenize
+            // would silently collapse them and misalign every column after.
+            def header = lines[0].split('\t', -1)
+            def rows = lines.drop(1).collect { line -> [header, line.split('\t', -1)].transpose().collectEntries { k, v -> [(k): v] } }
+            def byUid = rows.collectEntries { [(it.uid): it] }
+            // The fixture VCF annotates to 5 variants: uid 5 is a KRAS
+            // missense (coding-change branch), uid 3 is a chr20 intron
+            // (intronic + chr20 branch), and uids 1/2/4 have no base__so or
+            // aren't on chr20 and so match neither branch.
+            assertAll(
+                // Exactly the 2 rows the filter should keep -- no unfiltered
+                // extras and no duplicates -- confirmed by checking their
+                // annotation content below, not just that a matching uid
+                // shows up somewhere in the report.
+                { assert rows.size() == 2 },
+                { assert byUid.keySet() == ['3', '5'] as Set },
+                { assert byUid['5'].chrom == 'chr12' },
+                { assert byUid['5'].hugo == 'KRAS' },
+                { assert byUid['5'].so == 'missense_variant' },
+                { assert byUid['3'].chrom == 'chr20' },
+                { assert byUid['3'].hugo == 'RAD21L1' },
+                { assert byUid['3'].so == 'intron_variant' }
+            )
+        }
+
+    }
+
+}

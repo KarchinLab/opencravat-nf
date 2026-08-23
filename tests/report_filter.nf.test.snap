@@ -2,7 +2,10 @@
     "report_filter - stub - versions": {
         "content": [
             {
-                "OC_RUN": {
+                "OC_BATCH": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
                     "opencravat": "3.1.1"
                 },
                 "OPENCRAVAT_SETUP": {
@@ -13,7 +16,7 @@
                 }
             }
         ],
-        "timestamp": "2026-08-10T11:41:39.147075722",
+        "timestamp": "2026-08-23T15:14:33.828300746",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
