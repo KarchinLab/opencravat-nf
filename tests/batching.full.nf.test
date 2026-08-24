@@ -1,0 +1,91 @@
+nextflow_pipeline {
+
+    // Full test: really runs the pipeline end to end at --batch_size 2 --
+    // two real 2-file OC_BATCH annotation runs, a real oc util mergesqlite
+    // across them, and a real oc report. Downloads the same ~1.8 GB base
+    // modules as the other full tests, so it's gated behind
+    // NFT_FULL_TESTS=true too -- see the `ignore` list in nf-test.config.
+    //
+    // All four rows point at copies of the same underlying VCF content
+    // (tests/data/vcf/batch2/sample{A,B,C,D}.vcf -- distinct files, since
+    // Nextflow itself rejects two rows in one batch staging the identical
+    // path), each with its own explicit label. Identical content guarantees
+    // every batch has the same annotation schema (a real mergesqlite
+    // schema-mismatch check would otherwise reject batches built from
+    // genuinely different VCFs, e.g. differing INFO fields), while still
+    // giving every one of the file's 3 real samples an identical raw
+    // sample_id across all 4 copies -- exactly the collision multi-file
+    // batch relabeling exists to resolve.
+    //
+    // The samplesheet is written here rather than checked in under
+    // tests/data/ because nf-test launches `nextflow run` from its own
+    // per-test scratch directory, not the project root -- a samplesheet
+    // with paths relative to the repo (the convention every other
+    // samplesheet fixture in this repo uses) resolves against the wrong
+    // base there. Every other pipeline-level test is -stub, so the
+    // process's stub block never actually opens the (silently broken)
+    // staged input and the mismatch goes unnoticed; only a real, non-stub
+    // pipeline run exercises it. Real usage is unaffected: a normal
+    // `nextflow run` resolves a samplesheet's relative paths against the
+    // user's own launch directory, same as any other relative path.
+
+    name "Test pipeline - batching, real report at batch_size 2"
+    script "../main.nf"
+    tag "pipeline"
+    tag "batching"
+    tag "full"
+
+    test("batch_size 2, merge true - real report") {
+
+        when {
+            params {
+                def sheet = new File("$outputDir/samplesheet_batch2_full.csv")
+                sheet.parentFile.mkdirs()
+                sheet.text = "input,genome,label\n" + ['A', 'B', 'C', 'D'].collect { l ->
+                    "${projectDir}/tests/data/vcf/batch2/sample${l}.vcf,hg38,sample${l}"
+                }.join("\n")
+
+                outdir     = "$outputDir"
+                input      = sheet.toString()
+                batch_size = 2
+                reports    = "tsv"
+            }
+        }
+
+        then {
+            assert workflow.success
+            def sqlite = file("${params.outdir}/opencravat/combined.sqlite")
+            def report = file("${params.outdir}/opencravat/combined.variant.tsv")
+            assert sqlite.exists()
+            assert report.exists()
+
+            def lines = report.readLines().findAll { !it.startsWith('#') }
+            def header = lines[0].split('\t', -1)
+            def rows = lines.drop(1).collect { line -> [header, line.split('\t', -1)].transpose().collectEntries { k, v -> [(k): v] } }
+            def byUid = rows.collectEntries { [(it.uid): it] }
+
+            assertAll(
+                // Same 5-variant fixture as the other full tests -- real
+                // annotation happened across the batched+merged path, not
+                // just structurally.
+                { assert rows.size() == 5 },
+                { assert byUid.keySet() == ['1', '2', '3', '4', '5'] as Set },
+                { assert byUid['5'].chrom == 'chr12' },
+                { assert byUid['5'].hugo == 'KRAS' },
+                { assert byUid['5'].so == 'missense_variant' },
+                { assert byUid['3'].chrom == 'chr20' },
+                { assert byUid['3'].hugo == 'RAD21L1' },
+                { assert byUid['3'].so == 'intron_variant' },
+                // No numsample/samples assertion here: those columns come from
+                // tagsampler recompute at merge time, which is OC-833
+                // functionality not present in the pipeline's currently
+                // pinned image (docker.io/karchinlab/opencravat:3.1.1
+                // predates it) -- oc util mergesqlite there does a structural
+                // merge only. This test covers what today's image can
+                // actually do: batch_size 2 runs two real batches in
+                // parallel, merges them, and reports on the real result.
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("batch_size 2, merge true - real report - versions") },
+            )
+        }
+    }
+}

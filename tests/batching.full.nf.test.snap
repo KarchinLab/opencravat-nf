@@ -1,0 +1,25 @@
+{
+    "batch_size 2, merge true - real report - versions": {
+        "content": [
+            {
+                "OC_BATCH": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.1.1"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat": "v1.0.0dev"
+                }
+            }
+        ],
+        "timestamp": "2026-08-23T15:55:54.093264478",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.4"
+        }
+    }
+}

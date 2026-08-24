@@ -45,10 +45,9 @@ process OPENCRAVAT {
     def multi_file = vcf_list.size() > 1
     def relabeled = multi_file
         ? [vcf_list, label_list].transpose().collect { vcf, label ->
-            // Must match workflows/opencravat.nf's baseName-based label
-            // fallback, or leftover dots duplicate (e.g. "test.hg38.vcf" ->
-            // "test.hg38.hg38.vcf").
-            def ext = vcf.name.substring(vcf.baseName.length())
+            // vcf.name includes the staged "input/" prefix here, unlike
+            // vcf.baseName -- don't reconstruct the extension via substring.
+            def ext = ".${vcf.extension}"
             "relabeled/${label}${ext}"
           }
         : vcf_list

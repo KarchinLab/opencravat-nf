@@ -44,5 +44,51 @@
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
         }
+    },
+    "batch_size 2, merge true - four rows - stub - versions": {
+        "content": [
+            {
+                "OC_BATCH": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.1.1"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat": "v1.0.0dev"
+                }
+            }
+        ],
+        "timestamp": "2026-08-23T15:27:20.3248664",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.4"
+        }
+    },
+    "batch_size 2, merge false - four rows - stub - versions": {
+        "content": [
+            {
+                "OC_BATCH": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
+                    "opencravat": "3.1.1"
+                },
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.1.1"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat": "v1.0.0dev"
+                }
+            }
+        ],
+        "timestamp": "2026-08-23T15:27:31.07161411",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.4"
+        }
     }
 }
