@@ -49,7 +49,6 @@ nextflow_process {
                 input[0] = OPENCRAVAT.out.sqlite.map { meta, sqlite -> [ meta, [ sqlite ], [ null ] ] }
                 input[1] = OPENCRAVAT_SETUP.out.modules_dir
                 input[2] = file("${projectDir}/modules/local/opencravat/tests/data/report_filter.json", checkIfExists: true)
-                input[3] = []
                 """
             }
         }

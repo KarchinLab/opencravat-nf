@@ -35,13 +35,8 @@ lint:
   # tests/oc_store_url.nf.test is an nf-test *function* test (resolveStoreUrl in
   # workflows/opencravat.nf), not a pipeline run: it has no outdir and emits no
   # versions.yml, so the pipeline-test content checks do not apply to it.
-  # tests/casecontrol_cohorts.nf.test only covers --casecontrol_cohorts's
-  # validation errors (params.batch_size/params.merge/missing 'label' checks,
-  # all of which fail before any process runs), so it never produces a
-  # versions.yml either.
   nf_test_content:
     - tests/oc_store_url.nf.test
-    - tests/casecontrol_cohorts.nf.test
   included_configs: false
   # awsfulltest.yml intentionally skips the pull_request_review trigger nf-core's
   # template expects, so an approved PR doesn't launch a billed AWS Batch run.

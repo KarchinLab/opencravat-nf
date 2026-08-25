@@ -36,9 +36,6 @@ input:
         type: file
         description: Optional OpenCRAVAT filter JSON DSL file, applied when generating reports; pass [] to disable
         pattern: "*.json"
-  - - casecontrol_cohorts:
-        type: file
-        description: Optional cohorts file for the casecontrol postaggregator's module option, applied only when a real merge happens; pass [] to disable
 
 output:
   sqlite:

@@ -133,16 +133,6 @@ workflow OPENCRAVAT {
                     )
                 }
 
-                if (params.casecontrol_cohorts) {
-                    def missing = rows.findAll { meta, _input -> !meta.label }.collect { it[0].id }
-                    if (missing) {
-                        error(
-                            "--casecontrol_cohorts requires every samplesheet row to set 'label' " +
-                            "explicitly (missing for: ${missing.join(', ')})."
-                        )
-                    }
-                }
-
                 // label = explicit samplesheet 'label' column (must be globally
                 // unique -- a repeat is a user typo, not ours to silently fix), or
                 // the input file's basename, auto-suffixed against every label
@@ -250,11 +240,8 @@ workflow OPENCRAVAT {
         def ch_report_filter = params.report_filter
             ? Channel.value(file(params.report_filter))
             : Channel.value([])
-        def ch_casecontrol_cohorts = params.casecontrol_cohorts
-            ? Channel.value(file(params.casecontrol_cohorts))
-            : Channel.value([])
 
-        OPENCRAVAT_MERGEREPORT(ch_mergereport_input, ch_modules_dir, ch_report_filter, ch_casecontrol_cohorts)
+        OPENCRAVAT_MERGEREPORT(ch_mergereport_input, ch_modules_dir, ch_report_filter)
     }
 
     //

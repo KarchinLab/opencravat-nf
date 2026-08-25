@@ -220,13 +220,6 @@ def validateInputParameters() {
     if (params.batch_size < 0) {
         error("--batch_size must be 0 (single batch) or a positive integer.")
     }
-    if (params.casecontrol_cohorts && (params.batch_size != 1 || !params.merge)) {
-        error(
-            "--casecontrol_cohorts requires --batch_size 1 and --merge true: each input file must be " +
-            "its own batch, and batches must actually be merged, so its sample-ID prefix is known in " +
-            "advance and actually applied."
-        )
-    }
 }
 //
 // Generate methods description for MultiQC

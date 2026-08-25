@@ -20,7 +20,6 @@ process OPENCRAVAT_MERGEREPORT {
     tuple val(meta), path(sqlites, stageAs: 'batches/*'), val(labels)
     path modules_dir // optional: pre-installed OC modules directory; pass [] to use container default
     path report_filter // optional: OpenCRAVAT filter JSON DSL file, applied when generating reports; pass [] to disable
-    path casecontrol_cohorts // optional: cohorts file for the casecontrol postaggregator's module option; pass [] to disable
 
     output:
     // No merge happened (single input db): the sqlite was already
@@ -52,9 +51,8 @@ process OPENCRAVAT_MERGEREPORT {
         .transpose()
         .collect { db, label -> label ? "${db}:${label}" : "${db}" }
         .join(' ')
-    def cohorts_opt = casecontrol_cohorts ? "--module-option casecontrol.cohorts=${casecontrol_cohorts}" : ''
     def merge_cmd = do_merge
-        ? "oc util mergesqlite ${merge_paths} -o ${prefix}.sqlite ${cohorts_opt}"
+        ? "oc util mergesqlite ${merge_paths} -o ${prefix}.sqlite"
         : ''
     // Single-db case: postaggregators were already computed by OC_BATCH
     // (it only ever defers them when a real merge is going to follow), so

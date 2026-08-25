@@ -165,14 +165,6 @@
                     "errorMessage": "--outname cannot contain spaces",
                     "fa_icon": "fas fa-file-signature"
                 },
-                "casecontrol_cohorts": {
-                    "type": "string",
-                    "format": "file-path",
-                    "exists": true,
-                    "description": "Path to a case/control cohorts file, applied to the merged result as the 'casecontrol' postaggregator's cohorts module option. Requires --batch_size 1 and an explicit 'label' column value on every samplesheet row.",
-                    "help_text": "Whitespace-delimited 'sample_id case|control' file, matched against the merged result's actual base__sample_id values (i.e. after labeling: '<label>__<original_sample_id>' for a single-sample input file). Because the final sample-ID prefix must be known in advance to write this file correctly, --casecontrol_cohorts requires --batch_size 1 (each input file its own batch) and every samplesheet row to set 'label' explicitly - the pipeline errors otherwise. --batch_size 1 specifically (not 0, not larger) is required: it's the only mode where 'label' produces the clean '<label>__<sample_id>' form via mergesqlite's path:label; any other batch size either never merges (0) or lets OpenCRAVAT's own converter prefix sample IDs from batch file names instead, which is less predictable and would require duplicating this option into a second command. See the pipeline usage docs for a worked example.",
-                    "fa_icon": "fas fa-people-arrows"
-                },
                 "modules_dir": {
                     "type": "string",
                     "format": "directory-path",
