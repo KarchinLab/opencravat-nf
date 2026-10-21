@@ -41,7 +41,10 @@ process OPENCRAVAT {
     def skip_arg = meta.skip_postaggregator ? '--skip postaggregator' : ''
     // OpenCRAVAT prefixes sample_id by each file's OS basename when a batch
     // has >1 file (cravat_convert.py) - collision-prone across directories,
-    // so inputs are relabeled first, keeping their extension for format detection.
+    // so inputs are relabeled first. The extension is kept because oc run only
+    // decompresses inputs ending in .gz, and the workflow's single-file
+    // merge_label appends the same extension so both batch kinds name a row's
+    // samples '<label>.<ext>__<sample id>'.
     def multi_file = vcf_list.size() > 1
     def relabeled = multi_file
         ? [vcf_list, label_list].transpose().collect { vcf, label ->

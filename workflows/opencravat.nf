@@ -213,7 +213,10 @@ workflow OPENCRAVAT {
                         // OPENCRAVAT_MERGEREPORT passes as mergesqlite's 'path:label' suffix.
                         // Multi-file batches already disambiguated internally (OPENCRAVAT's
                         // own per-file relabeling), so they need no label at merge time.
-                        merge_label: batch.size() == 1 ? batch[0][0].label : null,
+                        // Carries the input's last extension so it matches the
+                        // '<label>.<ext>' prefix a multi-file batch's oc run produces --
+                        // a row gets the same sample IDs whichever kind of batch it lands in.
+                        merge_label: batch.size() == 1 ? "${batch[0][0].label}.${file(batch[0][1]).extension}" : null,
                     ]
                     if (genomes[0]) batch_meta.genome = genomes[0]
                     def labels = batch.collect { it[0].label }

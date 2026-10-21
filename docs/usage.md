@@ -40,7 +40,7 @@ By default (`--merge true`), every batch's output is then combined with `oc util
 
 ### Sample IDs across batches
 
-Each row's `label` (or its input file's basename, auto-uniquified on collision) prefixes that row's samples in a merged result as `<label>__<sample id>` - a multi-file batch's samples come out as `<label><extension>__<sample id>` instead, a cosmetic difference only. Set `label` explicitly for predictable IDs; duplicate explicit labels are an error.
+Each row's `label` (or its input file's basename, auto-uniquified on collision) prefixes that row's samples in a merged result as `<label>.<extension>__<sample id>`, where `<extension>` is the input file's last extension (e.g. label `tumor1` on `tumor1.vcf.gz` gives `tumor1.gz__NA00001`). The same form applies whether the row shared its batch with other files or not. Set `label` explicitly for predictable IDs; duplicate explicit labels are an error.
 
 ### Additional options
 
