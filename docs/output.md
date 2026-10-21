@@ -22,8 +22,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 - `opencravat/`
   - `<name>.sqlite` _(default mode)_ - SQLite database containing all annotation results. Can be explored via the [OpenCRAVAT web GUI](https://run.opencravat.org) or a local `oc gui` server.
-  - `<name>.<genome>.vcf.oc.vcf.gz` _(`--vcfanno` mode)_ - Annotated VCF file. Produced instead of SQLite when `--vcfanno` is specified.
-  - `<name>.variant.tsv` - Variant-level TSV report. Generated when `--reports tsv` is specified.
+  - `<name>.oc.vcf.gz` _(`--vcfanno` mode)_ - Annotated VCF file. Produced instead of SQLite when `--vcfanno` is specified.
+  - `<name>.variant.tsv` - Variant-level TSV report. Generated when `--reports tsv` is specified. Other levels (`<name>.gene.tsv`, `<name>.sample.tsv`, `<name>.mapping.tsv`) are also published if the tsvreporter is configured to write them (`--module-option tsvreporter.pages=...` via a custom `ext.args`).
   - `<name>.vcf` - Annotated VCF report. Generated when `--reports vcf` is specified.
   - `<name>.xlsx` - Excel report. Generated when `--reports excel` is specified.
   - Multiple report types can be requested at once: `--reports tsv,vcf,excel`.
@@ -31,7 +31,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 </details>
 
-By default (`--merge true`), all input rows are combined into a single merged result, and `<name>` above is `--outname`'s value if set; otherwise a single merged input keeps its own id, and a merge of multiple inputs is named `combined`. Pass `--merge false` to instead keep each batch's output separate, producing one set of output files per batch - in that mode `<name>` is each batch's own id (each row's `label` column when `--batch_size 1`, or the input filename if unset). See [Batching and merging runs](usage.md#batching-and-merging-runs). `--vcfanno` mode always annotates each input file separately, regardless of `--batch_size`/`--merge`.
+By default (`--merge true`), all input rows are combined into a single merged result, and `<name>` above is `--outname`'s value if set; otherwise a single merged input keeps its own id, and a merge of multiple inputs is named `combined`. Pass `--merge false` to instead keep each batch's output separate, producing one set of output files per batch - in that mode `<name>` is each batch's own id (each row's `label` column when `--batch_size 1`, or if unset the input filename without its extension, e.g. `sample1` for `sample1.vcf.gz`). See [Batching and merging runs](usage.md#batching-and-merging-runs). `--vcfanno` mode always annotates each input file separately, regardless of `--batch_size`/`--merge`.
 
 When a result holds samples from more than one input file, sample IDs in the SQLite database and reports (e.g. the `samples` column) take the form `<label>.<extension>__<sample id>`, such as `tumor1.vcf__NA00001`. See [Sample IDs across batches](usage.md#sample-ids-across-batches).
 

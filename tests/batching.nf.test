@@ -129,4 +129,26 @@ nextflow_pipeline {
             )
         }
     }
+
+    // test.vcf and test.vcf.gz both resolve to the run id "test"
+    test("batch_size 1, merge false - error - duplicate run ids") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet_duplicate_id.csv"
+                batch_size = 1
+                merge      = false
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("multiple runs resolve to the same run id (test)") } },
+            )
+        }
+    }
 }

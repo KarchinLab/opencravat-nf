@@ -1,0 +1,3 @@
+patient,sample,variantcaller,vcf
+sample1,sample1,haplotypecaller,results/variant_calling/haplotypecaller/sample1/sample1.haplotypecaller.filtered.vcf.gz
+sample1,sample1,strelka,results/variant_calling/strelka/sample1/sample1.strelka.variants.vcf.gz

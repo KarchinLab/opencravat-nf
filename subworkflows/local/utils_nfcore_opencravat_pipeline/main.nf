@@ -95,7 +95,10 @@ workflow PIPELINE_INITIALISATION {
             .fromPath(params.input)
             .splitCsv(header: true)
             .map { row ->
-                def id = (row.patient == row.sample) ? row.sample : "${row.patient}_${row.sample}"
+                // variantcalled.csv has one row per (sample, variantcaller), so the caller
+                // must be part of the id or --splitruns outputs would overwrite each other.
+                def sample_id = (row.patient == row.sample) ? row.sample : "${row.patient}_${row.sample}"
+                def id = "${sample_id}_${row.variantcaller}"
                 def vcf
                 if (row.vcf.startsWith('/') || row.vcf.contains('://')) {
                     vcf = file(row.vcf, checkIfExists: true)
@@ -136,7 +139,9 @@ workflow PIPELINE_INITIALISATION {
                 def genome     = row[1]
                 def label      = row[2]
                 def format     = row[3]
-                def id = label ?: file(input_file).baseName
+                // Strip a trailing .gz before the extension, so s.vcf.gz becomes s (not s.vcf)
+                // while test.hg38.vcf still becomes test.hg38.
+                def id = label ?: file(input_file).name.replaceFirst(/\.gz$/, '').replaceFirst(/\.[^.]*$/, '')
                 def meta = [id: id]
                 if (genome) meta.genome = genome
                 if (label) meta.label = label
@@ -211,6 +216,9 @@ def validateInputParameters() {
     }
     if (params.report_filter && params.vcfanno) {
         error("--report_filter is not supported with --vcfanno (fast VCF-only mode produces no SQLite result to filter reports from).")
+    }
+    if (params.reports && params.vcfanno) {
+        error("--reports is not supported with --vcfanno (fast VCF-only mode produces no SQLite result to generate reports from).")
     }
     if (params.input_format in ['raredisease', 'oncoanalyser']) {
         if (!file(params.input).isDirectory()) {

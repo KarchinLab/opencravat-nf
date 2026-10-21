@@ -1,0 +1,3 @@
+input,genome,runname,format
+tests/data/vcf/test.hg38.vcf,hg38,,vcf
+tests/data/vcf/test.vcf,hg38,,

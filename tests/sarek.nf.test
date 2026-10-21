@@ -1,0 +1,37 @@
+nextflow_pipeline {
+
+    name "Test pipeline - sarek input"
+    script "../main.nf"
+    tag "pipeline"
+    tag "sarek"
+
+    //
+    // variantcalled.csv has one row per (sample, variantcaller): two callers
+    // for the same sample must produce two distinct outputs, not overwrite
+    // each other.
+    //
+    test("sarek - two callers - batch_size 1, merge false - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                input        = "${projectDir}/tests/data/sarek_out/csv/variantcalled.csv"
+                input_format = "sarek"
+                genome       = "hg38"
+                batch_size   = 1
+                merge        = false
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/sample1_haplotypecaller.sqlite").exists() },
+                { assert file("${params.outdir}/opencravat/sample1_strelka.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("sarek - two callers - batch_size 1, merge false - stub - versions") }
+            )
+        }
+    }
+}

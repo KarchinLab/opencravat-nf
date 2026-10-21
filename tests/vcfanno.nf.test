@@ -20,8 +20,48 @@ nextflow_pipeline {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert file("${params.outdir}/opencravat/test.hg38.vcf.oc.vcf.gz").exists() },
+                { assert file("${params.outdir}/opencravat/test.hg38.oc.vcf.gz").exists() },
                 { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("vcfanno - stub - versions") }
+            )
+        }
+    }
+
+    test("vcfanno - error - reports") {
+
+        when {
+            params {
+                outdir  = "$outputDir"
+                input   = "${projectDir}/tests/data/samplesheet_vcfanno.csv"
+                vcfanno = true
+                reports = "tsv"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("--reports is not supported with --vcfanno") } },
+            )
+        }
+    }
+
+    // test.vcf and test.vcf.gz both resolve to the run id "test"
+    test("vcfanno - error - duplicate run ids") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet_duplicate_id.csv"
+                vcfanno    = true
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("multiple runs resolve to the same run id (test)") } },
             )
         }
     }

@@ -26,7 +26,7 @@ process OPENCRAVAT_MERGEREPORT {
     // published by OC_BATCH, so this process doesn't re-emit/re-publish a
     // redundant copy - only report files come out of it in that case.
     tuple val(meta), path("*.sqlite"), optional: true, emit: sqlite
-    tuple val(meta), path("*.variant.tsv"), optional: true, emit: tsv_reports
+    tuple val(meta), path("*.tsv"), optional: true, emit: tsv_reports
     tuple val(meta), path("*.vcf"), optional: true, emit: vcf_reports
     tuple val(meta), path("*.xlsx"), optional: true, emit: excel_reports
     tuple val(task.process), val('opencravat'), eval('oc version'), emit: versions, topic: versions
