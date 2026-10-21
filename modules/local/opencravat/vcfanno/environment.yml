@@ -4,4 +4,4 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - "bioconda::open-cravat=3.1.1"
+  - "bioconda::open-cravat=3.2.3"

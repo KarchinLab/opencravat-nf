@@ -1,6 +1,6 @@
 nextflow_pipeline {
 
-    // Full test: really runs the pipeline end to end at --batch_size 2 --
+    // Full tests: really run the pipeline end to end. At --batch_size 2 --
     // two real 2-file OC_BATCH annotation runs, a real oc util mergesqlite
     // across them, and a real oc report. Downloads the same ~1.8 GB base
     // modules as the other full tests, so it's gated behind
@@ -62,29 +62,66 @@ nextflow_pipeline {
             def lines = report.readLines().findAll { !it.startsWith('#') }
             def header = lines[0].split('\t', -1)
             def rows = lines.drop(1).collect { line -> [header, line.split('\t', -1)].transpose().collectEntries { k, v -> [(k): v] } }
-            def byUid = rows.collectEntries { [(it.uid): it] }
+            // Keyed by position, not uid: mergesqlite renumbers uids.
+            def byPos = rows.collectEntries { [("${it.chrom}:${it.pos}".toString()): it] }
+            def samplesOf = { String... ids -> ['A', 'B', 'C', 'D'].collectMany { l -> ids.collect { "sample${l}.vcf__${it}".toString() } } as Set }
 
             assertAll(
                 // Same 5-variant fixture as the other full tests -- real
                 // annotation happened across the batched+merged path, not
                 // just structurally.
                 { assert rows.size() == 5 },
-                { assert byUid.keySet() == ['1', '2', '3', '4', '5'] as Set },
-                { assert byUid['5'].chrom == 'chr12' },
-                { assert byUid['5'].hugo == 'KRAS' },
-                { assert byUid['5'].so == 'missense_variant' },
-                { assert byUid['3'].chrom == 'chr20' },
-                { assert byUid['3'].hugo == 'RAD21L1' },
-                { assert byUid['3'].so == 'intron_variant' },
-                // No numsample/samples assertion here: those columns come from
-                // tagsampler recompute at merge time, which is OC-833
-                // functionality not present in the pipeline's currently
-                // pinned image (docker.io/karchinlab/opencravat:3.1.1
-                // predates it) -- oc util mergesqlite there does a structural
-                // merge only. This test covers what today's image can
-                // actually do: batch_size 2 runs two real batches in
-                // parallel, merges them, and reports on the real result.
+                { assert byPos['chr12:25245350'].hugo == 'KRAS' },
+                { assert byPos['chr12:25245350'].so == 'missense_variant' },
+                { assert byPos['chr20:1266119'].hugo == 'RAD21L1' },
+                { assert byPos['chr20:1266119'].so == 'intron_variant' },
+                // tagsampler is recomputed across the merged sample set, and
+                // every sample is prefixed '<label>.<ext>__' by its batch's oc run.
+                { assert byPos['chr12:25245350'].numsample == '8' },
+                { assert (byPos['chr12:25245350'].samples.split(';') as Set) == samplesOf('NA00002', 'NA00003') },
+                { assert byPos['chr20:1266119'].numsample == '12' },
+                { assert (byPos['chr20:1266119'].samples.split(';') as Set) == samplesOf('NA00001', 'NA00002', 'NA00003') },
                 { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("batch_size 2, merge true - real report - versions") },
+            )
+        }
+    }
+
+    // batch_size 3 on 4 rows: one 3-file batch (A,B,C) whose oc run prefixes
+    // the samples itself, and one single-file batch (D) prefixed at merge
+    // time via mergesqlite's 'path:label'. Both must produce the same
+    // '<label>.<ext>__<sample id>' form.
+    test("batch_size 3, merge true - mixed single/multi-file batches") {
+
+        when {
+            params {
+                def sheet = new File("$outputDir/samplesheet_batch3_full.csv")
+                sheet.parentFile.mkdirs()
+                sheet.text = "input,genome,label\n" + ['A', 'B', 'C', 'D'].collect { l ->
+                    "${projectDir}/tests/data/vcf/batch2/sample${l}.vcf,hg38,sample${l}"
+                }.join("\n")
+
+                outdir     = "$outputDir"
+                input      = sheet.toString()
+                batch_size = 3
+                reports    = "tsv"
+            }
+        }
+
+        then {
+            assert workflow.success
+            def report = file("${params.outdir}/opencravat/combined.variant.tsv")
+            assert report.exists()
+
+            def lines = report.readLines().findAll { !it.startsWith('#') }
+            def header = lines[0].split('\t', -1)
+            def rows = lines.drop(1).collect { line -> [header, line.split('\t', -1)].transpose().collectEntries { k, v -> [(k): v] } }
+            def byPos = rows.collectEntries { [("${it.chrom}:${it.pos}".toString()): it] }
+            def samplesOf = { String... ids -> ['A', 'B', 'C', 'D'].collectMany { l -> ids.collect { "sample${l}.vcf__${it}".toString() } } as Set }
+
+            assertAll(
+                { assert rows.size() == 5 },
+                { assert byPos['chr20:1266119'].numsample == '12' },
+                { assert (byPos['chr20:1266119'].samples.split(';') as Set) == samplesOf('NA00001', 'NA00002', 'NA00003') },
             )
         }
     }

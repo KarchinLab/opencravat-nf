@@ -5,14 +5,14 @@
                 [
                     "OPENCRAVAT_VCFANNO",
                     "opencravat",
-                    "3.1.1"
+                    "3.2.3"
                 ]
             ]
         ],
-        "timestamp": "2026-03-24T22:38:15.723611502",
+        "timestamp": "2026-10-21T08:21:40.745591169",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "25.10.4"
+            "nextflow": "26.04.4"
         }
     }
 }

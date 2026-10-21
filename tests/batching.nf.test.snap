@@ -3,20 +3,20 @@
         "content": [
             {
                 "OC_BATCH": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_MERGEREPORT": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_SETUP": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "Workflow": {
                     "KarchinLab/opencravat": "v1.0.0dev"
                 }
             }
         ],
-        "timestamp": "2026-08-21T12:06:45.132001301",
+        "timestamp": "2026-10-21T09:51:47.093415317",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
@@ -26,20 +26,20 @@
         "content": [
             {
                 "OC_BATCH": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_MERGEREPORT": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_SETUP": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "Workflow": {
                     "KarchinLab/opencravat": "v1.0.0dev"
                 }
             }
         ],
-        "timestamp": "2026-08-21T12:06:32.354395843",
+        "timestamp": "2026-10-21T09:51:33.212978078",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
@@ -49,20 +49,20 @@
         "content": [
             {
                 "OC_BATCH": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_MERGEREPORT": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_SETUP": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "Workflow": {
                     "KarchinLab/opencravat": "v1.0.0dev"
                 }
             }
         ],
-        "timestamp": "2026-08-23T15:27:20.3248664",
+        "timestamp": "2026-10-21T09:52:14.68364873",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
@@ -72,20 +72,20 @@
         "content": [
             {
                 "OC_BATCH": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_MERGEREPORT": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_SETUP": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "Workflow": {
                     "KarchinLab/opencravat": "v1.0.0dev"
                 }
             }
         ],
-        "timestamp": "2026-08-23T15:27:31.07161411",
+        "timestamp": "2026-10-21T09:52:29.310108585",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"

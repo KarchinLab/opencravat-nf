@@ -3,20 +3,20 @@
         "content": [
             {
                 "OC_BATCH": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_MERGEREPORT": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_SETUP": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "Workflow": {
                     "KarchinLab/opencravat": "v1.0.0dev"
                 }
             }
         ],
-        "timestamp": "2026-08-21T12:08:52.032142273",
+        "timestamp": "2026-10-21T09:55:03.178593327",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
