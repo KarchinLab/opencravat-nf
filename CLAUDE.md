@@ -104,7 +104,7 @@ sample2.vcf,hg19,,
 
 - `input`: variant file (VCF, CRAVAT, HGVS, etc.)
 - `genome`: `hg38`, `hg19`, or `hg18`
-- `label`: optional - names this row's output when it isn't merged, and its sample-ID prefix when it is
+- `label`: optional - names this row's output when it isn't merged, and prefixes its sample IDs (`<label>.<ext>__<id>`) whenever its result holds samples from more than one file
 - `format`: optional — `vcf`, `cravat`, `oldcravat`, `clingen`, `hgvs`
 
 ### Pipeline parameters of note

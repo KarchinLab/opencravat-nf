@@ -23,12 +23,12 @@ sample2.vcf.gz,hg38,oc_sample2,
 sample3.hgvs.txt,hg19,sample3,hgvs
 ```
 
-| Column   | Description                                                                                                                                                                                         |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `input`  | (Required) Input variant file. Supported formats: VCF, CRAVAT, HGVS, ClinGen, old CRAVAT.                                                                                                           |
-| `genome` | Reference genome assembly. Must be one of `hg38`, `hg19`, `hg18`. Defaults to `--genome` param.                                                                                                     |
-| `label`  | (Optional) Prefixes this row's samples in a merged result, and names its own output file when kept separate (`--merge false`). Defaults to the input file's basename, auto-uniquified on collision. |
-| `format` | (Optional) File format. Must be one of `vcf`, `cravat`, `oldcravat`, `clingen`, `hgvs`.                                                                                                             |
+| Column   | Description                                                                                                                                                                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `input`  | (Required) Input variant file. Supported formats: VCF, CRAVAT, HGVS, ClinGen, old CRAVAT.                                                                                                                                                                                                              |
+| `genome` | Reference genome assembly. Must be one of `hg38`, `hg19`, `hg18`. Defaults to `--genome` param.                                                                                                                                                                                                        |
+| `label`  | (Optional) Prefixes this row's sample IDs whenever its samples share a result with other files (see [Sample IDs across batches](#sample-ids-across-batches)), and names its own output file when kept separate (`--merge false`). Defaults to the input file's basename, auto-uniquified on collision. |
+| `format` | (Optional) File format. Must be one of `vcf`, `cravat`, `oldcravat`, `clingen`, `hgvs`.                                                                                                                                                                                                                |
 
 ### Batching and merging runs
 
@@ -40,7 +40,7 @@ By default (`--merge true`), every batch's output is then combined with `oc util
 
 ### Sample IDs across batches
 
-Each row's `label` (or its input file's basename, auto-uniquified on collision) prefixes that row's samples in a merged result as `<label>.<extension>__<sample id>`, where `<extension>` is the input file's last extension (e.g. label `tumor1` on `tumor1.vcf.gz` gives `tumor1.gz__NA00001`). The same form applies whether the row shared its batch with other files or not. Set `label` explicitly for predictable IDs; duplicate explicit labels are an error.
+Whenever a result combines samples from more than one input file, each row's samples are prefixed `<label>.<extension>__<sample id>`, where `<label>` is the row's `label` (or its input file's basename, auto-uniquified on collision) and `<extension>` is the input file's last extension (e.g. label `tumor1` on `tumor1.vcf.gz` gives `tumor1.gz__NA00001`). That covers every multi-file batch, merged or not - including the default `--batch_size 0` with more than one input - and every batch merged with others. A single-file batch that is not merged (`--merge false`, or a one-row samplesheet) keeps its sample IDs unprefixed. Set `label` explicitly for predictable IDs; duplicate explicit labels are an error.
 
 ### Additional options
 

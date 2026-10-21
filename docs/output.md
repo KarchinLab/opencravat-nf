@@ -33,6 +33,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 By default (`--merge true`), all input rows are combined into a single merged result, and `<name>` above is `--outname`'s value if set; otherwise a single merged input keeps its own id, and a merge of multiple inputs is named `combined`. Pass `--merge false` to instead keep each batch's output separate, producing one set of output files per batch - in that mode `<name>` is each batch's own id (each row's `label` column when `--batch_size 1`, or the input filename if unset). See [Batching and merging runs](usage.md#batching-and-merging-runs). `--vcfanno` mode always annotates each input file separately, regardless of `--batch_size`/`--merge`.
 
+When a result holds samples from more than one input file, sample IDs in the SQLite database and reports (e.g. the `samples` column) take the form `<label>.<extension>__<sample id>`, such as `tumor1.vcf__NA00001`. See [Sample IDs across batches](usage.md#sample-ids-across-batches).
+
 ### Pipeline information
 
 <details markdown="1">
