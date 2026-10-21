@@ -29,18 +29,18 @@ Reports in VCF, TSV, or Excel format can be generated with the `--reports` optio
 > [!NOTE]
 > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/usage/installation) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/usage/introduction#how-to-run-a-pipeline) with `-profile test` before running the workflow on actual data.
 
-First, prepare a samplesheet listing your input files. By default, all rows are merged and annotated together in a single run, producing one combined output named via `--outname` (a single merged input keeps its own id; multiple merged inputs default to `combined`). Pass `--splitruns` to instead annotate each row separately, producing one output per row.
+First, prepare a samplesheet listing your input files. By default, all rows are annotated together in a single batch and merged into one output named via `--outname` (a single merged input keeps its own id; multiple merged inputs default to `combined`). Pass `--batch_size 1` to instead annotate each row independently and in parallel; add `--merge false` to also keep each row's output separate rather than merging it back together.
 
 `samplesheet.csv`:
 
 ```csv
-input,genome,runname,format
+input,genome,label,format
 sample1.vcf,hg38,,
 cohortA.vcf,hg38,cohort_run,
 sample2.vcf,hg19,,vcf
 ```
 
-The `genome` column specifies the assembly (`hg38`, `hg19`, or `hg18`; defaults to `hg38` via `--genome`). `runname` and `format` are optional — `format` can be `vcf`, `cravat`, `oldcravat`, `clingen`, or `hgvs`.
+The `genome` column specifies the assembly (`hg38`, `hg19`, or `hg18`; defaults to `hg38` via `--genome`). `label` and `format` are optional - `format` can be `vcf`, `cravat`, `oldcravat`, `clingen`, or `hgvs`.
 
 Now, you can run the pipeline using:
 
@@ -87,7 +87,7 @@ OpenCRAVAT modules are downloaded from the [AWS Open Data](https://docs.opencrav
 
 ## Pipeline Output
 
-By default, all input files are combined into a single SQLite file with analysis and annotations (named via `--outname`, default `combined` when merging multiple inputs). Pass `--splitruns` to instead produce one SQLite file per input row. Either way, the SQLite file(s) can be viewed by uploading to the [OpenCRAVAT Server](https://run.opencravat.org/server/nocache/login.html), or in a local web GUI with `oc gui`.
+By default, all input files are annotated together in one batch and merged into a single SQLite file with analysis and annotations (named via `--outname`, default `combined` when merging multiple inputs). Pass `--batch_size 1 --merge false` to instead produce one SQLite file per input row. Either way, the SQLite file(s) can be viewed by uploading to the [OpenCRAVAT Server](https://run.opencravat.org/server/nocache/login.html), or in a local web GUI with `oc gui`.
 
 Reports in VCF, TSV, or Excel format can be generated with the `--reports` option. The `--vcfanno` mode accepts only VCF input and outputs annotated VCF directly, skipping the SQLite step for much faster runtimes.
 

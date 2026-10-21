@@ -1,10 +1,8 @@
 # KarchinLab/opencravat-nf: Usage
 
-> _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
-
 ## Introduction
 
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
+The `opencravat-nf` pipeline makes variant annotation scalable from small to large tasks, and integrates with several upstream and downstream nextflow pipelines.
 
 ## Samplesheet input
 
@@ -19,26 +17,30 @@ You will need to create a samplesheet with information about the samples you wou
 Only `input` is required; all other columns are optional.
 
 ```csv title="samplesheet.csv"
-input,genome,runname,format
+input,genome,label,format
 sample1.vcf.gz,hg38,,
 sample2.vcf.gz,hg38,oc_sample2,
 sample3.hgvs.txt,hg19,sample3,hgvs
 ```
 
-| Column    | Description                                                                                                             |
-| --------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `input`   | (Required) Input variant file. Supported formats: VCF, CRAVAT, HGVS, ClinGen, old CRAVAT.                               |
-| `genome`  | Reference genome assembly. Must be one of `hg38`, `hg19`, `hg18`. Defaults to `--genome` param.                         |
-| `runname` | (Optional) Output file base name. Only used when `--splitruns` is set — ignored when rows are merged into a single run. |
-| `format`  | (Optional) File format. Must be one of `vcf`, `cravat`, `oldcravat`, `clingen`, `hgvs`.                                 |
+| Column   | Description                                                                                                                                                                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `input`  | (Required) Input variant file. Supported formats: VCF, CRAVAT, HGVS, ClinGen, old CRAVAT.                                                                                                                                                                                                              |
+| `genome` | Reference genome assembly. Must be one of `hg38`, `hg19`, `hg18`. Defaults to `--genome` param.                                                                                                                                                                                                        |
+| `label`  | (Optional) Prefixes this row's sample IDs whenever its samples share a result with other files (see [Sample IDs across batches](#sample-ids-across-batches)), and names its own output file when kept separate (`--merge false`). Defaults to the input file's basename, auto-uniquified on collision. |
+| `format` | (Optional) File format. Must be one of `vcf`, `cravat`, `oldcravat`, `clingen`, `hgvs`.                                                                                                                                                                                                                |
 
-### Merging vs. splitting runs
+### Batching and merging runs
 
-By default (`--splitruns false`), all rows in the samplesheet — or all files discovered via `--input_format sarek`/`raredisease`/`oncoanalyser` — are combined into a single `oc run` invocation, producing one merged SQLite output named using `--outname`. If `--outname` is unset: merging a single input keeps that input's own id (so a one-row samplesheet produces the same filename with or without `--splitruns`), while merging multiple inputs falls back to `combined`. `oc run` natively accepts multiple input files in one invocation and correctly disambiguates samples across files, so this is a genuine merge, not a lossy concatenation.
+Input rows are grouped into batches of `--batch_size` input files each, and each batch is annotated with its own `oc run` invocation. By default (`--batch_size 0`), every row - or every file discovered via `--input_format sarek`/`raredisease`/`oncoanalyser` - lands in a single batch, so there's exactly one `oc run` invocation covering everything. Pass `--batch_size 1` to annotate every input file independently and in parallel instead (the pipeline's original, pre-v1.0.0 behavior); values greater than 1 split the samplesheet into that many files per batch. `--batch_size` has no effect in `--vcfanno` mode, which always processes each input file independently.
 
-Because a single `oc run` invocation can only target one genome assembly, all merged rows must resolve to the same effective genome (a row's `genome` column, or `--genome` if unset). The pipeline validates this and fails with a clear error if rows disagree — set a consistent `--genome`/`genome` column, or split the run, to resolve it.
+Because a single `oc run` invocation can only target one genome assembly, all rows in a batch must resolve to the same effective genome (a row's `genome` column, or `--genome` if unset). The pipeline validates this per batch and fails with a clear error if rows disagree - set a consistent `--genome`/`genome` column, or lower `--batch_size` so mismatched rows land in separate batches, to resolve it.
 
-Pass `--splitruns` to instead annotate each input row independently and in parallel, producing one separate output per row (the pipeline's original, pre-v1.0.0 behavior). `--splitruns` has no effect in `--vcfanno` mode, which always processes each input file independently regardless of this option.
+By default (`--merge true`), every batch's output is then combined with `oc util mergesqlite` into a single result named using `--outname`, and reports (`--reports`) are generated from that merged result. If `--outname` is unset: a single input keeps its own id (so a one-row samplesheet produces the same filename regardless of `--batch_size`), while merging multiple inputs falls back to `combined`. `oc util mergesqlite` correctly disambiguates samples across batches (see [Sample IDs across batches](#sample-ids-across-batches) below), so this is a genuine merge, not a lossy concatenation. Pass `--merge false` to keep each batch's output separate and reported on independently instead - with `--batch_size 1` this reproduces the pipeline's pre-v1.0.0 per-file behavior exactly.
+
+### Sample IDs across batches
+
+Whenever a result combines samples from more than one input file, each row's samples are prefixed `<label>.<extension>__<sample id>`, where `<label>` is the row's `label` (or its input file's basename, auto-uniquified on collision) and `<extension>` is the input file's last extension (e.g. label `tumor1` on `tumor1.vcf.gz` gives `tumor1.gz__NA00001`). That covers every multi-file batch, merged or not - including the default `--batch_size 0` with more than one input - and every batch merged with others. A single-file batch that is not merged (`--merge false`, or a one-row samplesheet) keeps its sample IDs unprefixed. Set `label` explicitly for predictable IDs; duplicate explicit labels are an error.
 
 ### Additional options
 
@@ -49,8 +51,9 @@ Pass `--splitruns` to instead annotate each input row independently and in paral
 | --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                                                          |
 | --report_filter       | path to an OpenCRAVAT filter JSON file, applied when generating reports (requires `--reports`; not supported with `--vcfanno`). See [Filtering report output](#filtering-report-output) |
 | --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                                                              |
-| --splitruns           | annotate each input row separately (one `oc run` per file) instead of merging all rows into a single combined run; default `false`                                                      |
-| --outname             | output basename for the merged run when `--splitruns` is false; if unset, a single merged input keeps its own id, multiple inputs default to `combined`                                 |
+| --batch_size          | number of input files per `oc run` invocation (batch); default `0` puts every input in one batch, `1` annotates each independently and in parallel                                      |
+| --merge               | combine all batch outputs into one merged result (default `true`); `false` keeps each batch's output separate                                                                           |
+| --outname             | output basename for the merged result when `--merge` is true; if unset, a single input keeps its own id, multiple inputs default to `combined`                                          |
 | --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                                                              |
 | --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                                                                   |
 | --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                                                                      |
@@ -355,42 +358,42 @@ nextflow run KarchinLab/opencravat-nf \
 
 OpenCRAVAT run options not available in the pipeline:
 
-| Option                 | Reason                                             |
-| ---------------------- | -------------------------------------------------- |
-| -A ANNOTATORS_REPLACE  | doesn't make sense with our module directory setup |
-| -e EXCLUDES            | skipping packages too                              |
-| -d OUTPUT_DIR          | nextflow constraints this                          |
-| --startat              | fixed pipeline for nextflow                        |
-| --endat                | fixed pipeline for nextflow                        |
-| --skip                 | fixed pipeline for nextflow                        |
-| -c CONF                | extra complication for nextflow                    |
-| --cs CONFS             | extra complication for nextflow                    |
-| -v                     | no need in nextflow                                |
-| -x                     | no need in nextflow                                |
-| --newlog               | no need in nextflow                                |
-| --note NOTE            | no need in nextflow                                |
-| --mp                   | add this later as a run option                     |
-| --temp-files           | no need for nextflow                               |
-| --writeadmindb         | no need for nextflow                               |
-| --jobid JOBID          | no need for nextflow                               |
-| --version              | no need for nextflow                               |
-| --separatesample       | TODO: get feedback on exclusion                    |
-| --primary-transcript   | too complicated? TODO: get feedback                |
-| --cleanrun             | no need for nextflow                               |
-| --do-not-change-status | no need for nextflow                               |
-| --module-option        | too complex?                                       |
-| --system-option        | too complex?                                       |
-| --user-email           | TODO: get feedback on how to handle this           |
-| --user-email-opt-out   | TODO: get feedback on how to handle this           |
-| --silent               | no need in nextflow                                |
-| --concise-report       | no need in nextflow                                |
-| --package              | too complicated?                                   |
-| --filtersql            | too complicated?                                   |
-| --includesample        | too complicated?                                   |
-| --excludesample        | too complicated?                                   |
-| --md MD                | no need for nextflow                               |
-| -m MAPPER_NAME         | TODO: get feedback. not many of these?             |
-| -p POSTAGGREGATORS     | TODO: get feedback. not many of these?             |
+| Option                 | Reason                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| -A ANNOTATORS_REPLACE  | doesn't make sense with our module directory setup                                                                                               |
+| -e EXCLUDES            | skipping packages too                                                                                                                            |
+| -d OUTPUT_DIR          | nextflow constraints this                                                                                                                        |
+| --startat              | fixed pipeline for nextflow                                                                                                                      |
+| --endat                | fixed pipeline for nextflow                                                                                                                      |
+| --skip                 | fixed pipeline for nextflow                                                                                                                      |
+| -c CONF                | extra complication for nextflow                                                                                                                  |
+| --cs CONFS             | extra complication for nextflow                                                                                                                  |
+| -v                     | no need in nextflow                                                                                                                              |
+| -x                     | no need in nextflow                                                                                                                              |
+| --newlog               | no need in nextflow                                                                                                                              |
+| --note NOTE            | no need in nextflow                                                                                                                              |
+| --mp                   | add this later as a run option                                                                                                                   |
+| --temp-files           | no need for nextflow                                                                                                                             |
+| --writeadmindb         | no need for nextflow                                                                                                                             |
+| --jobid JOBID          | no need for nextflow                                                                                                                             |
+| --version              | no need for nextflow                                                                                                                             |
+| --separatesample       | TODO: get feedback on exclusion                                                                                                                  |
+| --primary-transcript   | too complicated? TODO: get feedback                                                                                                              |
+| --cleanrun             | no need for nextflow                                                                                                                             |
+| --do-not-change-status | no need for nextflow                                                                                                                             |
+| --module-option        | too complex in general; not exposed                                                                                                              |
+| --system-option        | too complex?                                                                                                                                     |
+| --user-email           | TODO: get feedback on how to handle this                                                                                                         |
+| --user-email-opt-out   | TODO: get feedback on how to handle this                                                                                                         |
+| --silent               | no need in nextflow                                                                                                                              |
+| --concise-report       | no need in nextflow                                                                                                                              |
+| --package              | too complicated?                                                                                                                                 |
+| --filtersql            | too complicated?                                                                                                                                 |
+| --includesample        | too complicated?                                                                                                                                 |
+| --excludesample        | too complicated?                                                                                                                                 |
+| --md MD                | no need for nextflow                                                                                                                             |
+| -m MAPPER_NAME         | TODO: get feedback. not many of these?                                                                                                           |
+| -p POSTAGGREGATORS     | not exposed; `oc util mergesqlite`'s own default postaggregator set (tagsampler, casecontrol, varmeta, vcfinfo) always runs at merge/report time |
 
 ## Running the pipeline
 
@@ -493,7 +496,7 @@ If `-profile` is not specified, the pipeline will run locally and expect all sof
 - `apptainer`
   - A generic configuration profile to be used with [Apptainer](https://apptainer.org/)
 - `wave`
-  - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow ` 24.03.0-edge` or later).
+  - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow `24.03.0-edge` or later).
 - `conda`
   - A generic configuration profile to be used with [Conda](https://conda.io/docs/). Please only use Conda as a last resort i.e. when it's not possible to run the pipeline with Docker, Singularity, Podman, Shifter, Charliecloud, or Apptainer.
 

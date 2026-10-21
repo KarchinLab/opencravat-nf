@@ -28,13 +28,19 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'sample1', genome:'hg38' ]`
+          e.g. `[ id:'sample1', genome:'hg38', skip_postaggregator:true ]`
     - vcfs:
         type: file
-        description: One or more input variant files (VCF or other OpenCRAVAT-supported format), annotated together in a single `oc run` invocation
+        description: One or more input variant files (VCF or other OpenCRAVAT-supported format) making up one batch, annotated together in a single `oc run` invocation
         pattern: "*.{vcf,vcf.gz,cravat,oldcravat,clingen,hgvs,txt}"
         ontologies:
           - edam: "http://edamontology.org/format_3016" # VCF
+    - labels:
+        type: string
+        description: Per-input label, one per vcfs entry. Only used (to relabel each input's basename before `oc run` sees it) when this batch holds more than one file; ignored for single-file batches.
+  - - modules_dir:
+        type: file
+        description: Optional pre-installed OpenCRAVAT modules directory; pass [] to use the container default
 
 output:
   sqlite:

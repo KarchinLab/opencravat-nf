@@ -97,24 +97,26 @@ main.nf
 ### Samplesheet format
 
 ```csv
-input,genome,runname,format
+input,genome,label,format
 sample1.vcf.gz,hg38,my_run,vcf
 sample2.vcf,hg19,,
 ```
 
 - `input`: variant file (VCF, CRAVAT, HGVS, etc.)
 - `genome`: `hg38`, `hg19`, or `hg18`
-- `runname`: optional output name
+- `label`: optional - names this row's output when it isn't merged, and prefixes its sample IDs (`<label>.<ext>__<id>`) whenever its result holds samples from more than one file
 - `format`: optional — `vcf`, `cravat`, `oldcravat`, `clingen`, `hgvs`
 
 ### Pipeline parameters of note
 
-| Parameter               | Description                                                           |
-| ----------------------- | --------------------------------------------------------------------- |
-| `--annotators`          | Comma-separated OpenCRAVAT annotator list                             |
-| `--annotator-lock-file` | Pin exact annotator versions (mutually exclusive with `--annotators`) |
-| `--reports`             | Report formats to generate: `vcf`, `tsv`, `excel`                     |
-| `--vcfanno`             | Fast VCF-only mode (no SQLite output); requires VCF input             |
+| Parameter               | Description                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `--annotators`          | Comma-separated OpenCRAVAT annotator list                                                  |
+| `--annotator-lock-file` | Pin exact annotator versions (mutually exclusive with `--annotators`)                      |
+| `--reports`             | Report formats to generate: `vcf`, `tsv`, `excel`                                          |
+| `--vcfanno`             | Fast VCF-only mode (no SQLite output); requires VCF input                                  |
+| `--batch_size`          | Input files per `oc run` invocation; `0` (default) = one batch, `1` = independent/parallel |
+| `--merge`               | Combine all batch outputs into one result (default `true`)                                 |
 
 ### Process resource labels (`conf/base.config`)
 

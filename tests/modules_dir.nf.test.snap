@@ -2,7 +2,10 @@
     "modules_dir + annotators re-runs setup - stub - versions": {
         "content": [
             {
-                "OC_RUN": {
+                "OC_BATCH": {
+                    "opencravat": "3.2.3"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
                     "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_SETUP": {
@@ -13,7 +16,7 @@
                 }
             }
         ],
-        "timestamp": "2026-10-21T08:08:00.521878048",
+        "timestamp": "2026-10-21T09:53:50.660449643",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
@@ -22,7 +25,10 @@
     "save_modules_dir - stub - versions": {
         "content": [
             {
-                "OC_RUN": {
+                "OC_BATCH": {
+                    "opencravat": "3.2.3"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
                     "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_SETUP": {
@@ -33,7 +39,7 @@
                 }
             }
         ],
-        "timestamp": "2026-10-21T08:07:28.988663333",
+        "timestamp": "2026-10-21T09:53:25.598046849",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
@@ -42,7 +48,10 @@
     "modules_dir reuse - stub - versions": {
         "content": [
             {
-                "OC_RUN": {
+                "OC_BATCH": {
+                    "opencravat": "3.2.3"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
                     "opencravat": "3.2.3"
                 },
                 "Workflow": {
@@ -50,7 +59,7 @@
                 }
             }
         ],
-        "timestamp": "2026-10-21T08:07:42.304643021",
+        "timestamp": "2026-10-21T09:53:37.128507591",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"

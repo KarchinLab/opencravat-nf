@@ -17,10 +17,10 @@
                 "enum": ["hg38", "hg19", "hg18"],
                 "errorMessage": "Genome must be one of: hg38, hg19, hg18"
             },
-            "runname": {
+            "label": {
                 "type": "string",
                 "pattern": "^\\S+$",
-                "errorMessage": "Run name cannot contain spaces"
+                "errorMessage": "Label cannot contain spaces"
             },
             "format": {
                 "type": "string",

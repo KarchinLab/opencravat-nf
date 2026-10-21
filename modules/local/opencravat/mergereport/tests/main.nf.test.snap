@@ -1,0 +1,34 @@
+{
+    "two dbs - merge - stub": {
+        "content": [
+            [
+                [
+                    "OPENCRAVAT_MERGEREPORT",
+                    "opencravat",
+                    "3.2.3"
+                ]
+            ]
+        ],
+        "timestamp": "2026-10-21T09:50:13.77125405",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.4"
+        }
+    },
+    "single db - report-only, no merge - stub": {
+        "content": [
+            [
+                [
+                    "OPENCRAVAT_MERGEREPORT",
+                    "opencravat",
+                    "3.2.3"
+                ]
+            ]
+        ],
+        "timestamp": "2026-10-21T09:50:05.766105541",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.4"
+        }
+    }
+}

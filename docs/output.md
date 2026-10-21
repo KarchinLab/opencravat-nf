@@ -21,17 +21,19 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 <summary>Output files</summary>
 
 - `opencravat/`
-  - `<runname>.sqlite` _(default mode)_ — SQLite database containing all annotation results. Can be explored via the [OpenCRAVAT web GUI](https://run.opencravat.org) or a local `oc gui` server.
-  - `<runname>.<genome>.vcf.oc.vcf.gz` _(`--vcfanno` mode)_ — Annotated VCF file. Produced instead of SQLite when `--vcfanno` is specified.
-  - `<runname>.variant.tsv` — Variant-level TSV report. Generated when `--reports tsv` is specified.
-  - `<runname>.vcf` — Annotated VCF report. Generated when `--reports vcf` is specified.
-  - `<runname>.xlsx` — Excel report. Generated when `--reports excel` is specified.
+  - `<name>.sqlite` _(default mode)_ - SQLite database containing all annotation results. Can be explored via the [OpenCRAVAT web GUI](https://run.opencravat.org) or a local `oc gui` server.
+  - `<name>.<genome>.vcf.oc.vcf.gz` _(`--vcfanno` mode)_ - Annotated VCF file. Produced instead of SQLite when `--vcfanno` is specified.
+  - `<name>.variant.tsv` - Variant-level TSV report. Generated when `--reports tsv` is specified.
+  - `<name>.vcf` - Annotated VCF report. Generated when `--reports vcf` is specified.
+  - `<name>.xlsx` - Excel report. Generated when `--reports excel` is specified.
   - Multiple report types can be requested at once: `--reports tsv,vcf,excel`.
   - When `--report_filter` is set, these report files only include variants matching the filter; the SQLite database above is unaffected and still contains every annotated variant. See [Filtering report output](usage.md#filtering-report-output).
 
 </details>
 
-By default, all input rows are merged into a single OpenCRAVAT run, and `<runname>` above is `--outname`'s value if set; otherwise a single merged input keeps its own id, and a merge of multiple inputs is named `combined`. Pass `--splitruns` to instead annotate each input file separately, producing one set of output files per row — in that mode `<runname>` is each row's `runname` column (or, if unset, the input filename). `--vcfanno` mode always annotates each input file separately, regardless of `--splitruns`.
+By default (`--merge true`), all input rows are combined into a single merged result, and `<name>` above is `--outname`'s value if set; otherwise a single merged input keeps its own id, and a merge of multiple inputs is named `combined`. Pass `--merge false` to instead keep each batch's output separate, producing one set of output files per batch - in that mode `<name>` is each batch's own id (each row's `label` column when `--batch_size 1`, or the input filename if unset). See [Batching and merging runs](usage.md#batching-and-merging-runs). `--vcfanno` mode always annotates each input file separately, regardless of `--batch_size`/`--merge`.
+
+When a result holds samples from more than one input file, sample IDs in the SQLite database and reports (e.g. the `samples` column) take the form `<label>.<extension>__<sample id>`, such as `tumor1.vcf__NA00001`. See [Sample IDs across batches](usage.md#sample-ids-across-batches).
 
 ### Pipeline information
 

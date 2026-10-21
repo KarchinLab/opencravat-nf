@@ -1,0 +1,5 @@
+input,genome
+tests/data/vcf/test.hg38.vcf,hg38
+tests/data/vcf/test.hg38.vcf.gz,hg38
+tests/data/vcf/test.vcf,hg38
+tests/data/vcf/test.vcf.gz,hg38

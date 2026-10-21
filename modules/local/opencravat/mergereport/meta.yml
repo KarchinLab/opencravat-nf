@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "opencravat_mergereport"
+description: Merge OpenCRAVAT per-batch SQLite results, recompute postaggregator columns over the combined sample set, and generate reports
+keywords:
+  - genomics
+  - genome annotation
+  - variant analysis
+  - variant filtering
+tools:
+  - "opencravat":
+      description: "OpenCRAVAT - variant analysis toolkit"
+      homepage: "https://github.com/KarchinLab/open-cravat/wiki"
+      documentation: "https://github.com/KarchinLab/open-cravat/wiki"
+      tool_dev_url: "https://github.com/KarchinLab/open-cravat"
+      doi: ""
+      licence: ["MIT"]
+      identifier: null
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'combined' ]`
+    - sqlites:
+        type: file
+        description: One or more per-batch OpenCRAVAT SQLite results to finalize together. A single db skips 'oc util mergesqlite' (which requires at least two) and goes straight to reporting.
+        pattern: "*.sqlite"
+    - labels:
+        type: string
+        description: Per-db merge label (or empty), used as mergesqlite's 'path:label' suffix to disambiguate sample_id collisions across batches. Only meaningful for a batch that held exactly one input file.
+  - - modules_dir:
+        type: file
+        description: Optional pre-installed OpenCRAVAT modules directory; pass [] to use the container default
+  - - report_filter:
+        type: file
+        description: Optional OpenCRAVAT filter JSON DSL file, applied when generating reports; pass [] to disable
+        pattern: "*.json"
+
+output:
+  sqlite:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'combined' ]`
+      - "*.sqlite":
+          type: file
+          description: Merged annotation result, with postaggregator columns recomputed over the combined sample set. Not emitted when no merge happened (the db was already published by OC_BATCH).
+          pattern: "*.sqlite"
+          optional: true
+  tsv_reports:
+    - - meta:
+          type: map
+      - "*.variant.tsv":
+          type: file
+          description: Variant-level TSV report
+          optional: true
+  vcf_reports:
+    - - meta:
+          type: map
+      - "*.vcf":
+          type: file
+          description: Annotated VCF report
+          optional: true
+  excel_reports:
+    - - meta:
+          type: map
+      - "*.xlsx":
+          type: file
+          description: Excel report
+          optional: true
+  versions_opencravat:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "opencravat":
+          type: string
+          description: The name of the tool
+      - "oc version":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - opencravat:
+          type: string
+          description: The name of the tool
+      - oc version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@cvaske"
+maintainers:
+  - "@cvaske"

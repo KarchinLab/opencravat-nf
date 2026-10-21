@@ -36,9 +36,9 @@ nextflow_process {
                 input[0] = [
                     [ id:'test' ],
                     [ file("${projectDir}/tests/data/vcf/test.hg38.vcf", checkIfExists: true) ],
+                    [ 'test.hg38' ],
                 ]
                 input[1] = OPENCRAVAT_SETUP.out.modules_dir
-                input[2] = []
                 """
             }
         }
@@ -67,9 +67,9 @@ nextflow_process {
                         file("${projectDir}/tests/data/vcf/test.hg38.vcf", checkIfExists: true),
                         file("${projectDir}/tests/data/vcf/test.vcf", checkIfExists: true),
                     ],
+                    [ 'test.hg38', 'test' ],
                 ]
                 input[1] = OPENCRAVAT_SETUP.out.modules_dir
-                input[2] = []
                 """
             }
         }

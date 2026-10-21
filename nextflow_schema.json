@@ -143,17 +143,25 @@
                     "description": "Use fast VCF-only annotation mode (no SQLite output). Requires VCF input.",
                     "fa_icon": "fas fa-bolt"
                 },
-                "splitruns": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "Annotate each input row separately (one 'oc run' invocation per file) instead of merging all rows into a single combined run.",
-                    "help_text": "By default (false), all rows in the samplesheet — or all files discovered via --input_format sarek/raredisease/oncoanalyser — are combined into a single 'oc run' invocation, producing one merged SQLite output named using --outname. Set --splitruns true to instead annotate each input file independently and in parallel, producing one separate output per row (the pipeline's pre-v1.0.0 behavior). This option has no effect in --vcfanno mode, which always processes each input file independently regardless of --splitruns.",
+                "batch_size": {
+                    "type": "integer",
+                    "default": 0,
+                    "minimum": 0,
+                    "description": "Number of input files per 'oc run' invocation (batch). 0 (default) puts every input in a single batch - the pipeline's original merged behavior. 1 annotates each input file independently and in parallel.",
+                    "help_text": "Input rows are grouped into batches of --batch_size input files each, and each batch is annotated with its own 'oc run' invocation. The default, 0, puts every row into a single batch (one 'oc run' call covering the whole samplesheet). --batch_size 1 annotates every input file independently and in parallel - the pipeline's pre-v1.0.0 behavior. Values greater than 1 split the samplesheet into that many files per batch. See --merge for what happens to batch outputs afterward. This option has no effect in --vcfanno mode, which always processes each input file independently.",
                     "fa_icon": "fas fa-object-ungroup"
+                },
+                "merge": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Combine all batch outputs into a single merged SQLite result (named via --outname) after annotation. Set to false to keep each batch's output separate.",
+                    "help_text": "When true (default), every batch's SQLite output is combined with 'oc util mergesqlite' into one result named using --outname, and reports (--reports) are generated from that merged result. When false, each batch's output is kept separate and reported on independently - with --batch_size 1 this reproduces the pipeline's pre-v1.0.0 per-file behavior. Has no effect in --vcfanno mode.",
+                    "fa_icon": "fas fa-object-group"
                 },
                 "outname": {
                     "type": "string",
                     "pattern": "^\\S+$",
-                    "description": "Output basename (meta.id) used for the merged annotation run when --splitruns is false. If unset, a single merged input keeps its own id; a merge of multiple inputs defaults to 'combined'.",
+                    "description": "Output basename (meta.id) used for the merged annotation run when --merge is true. If unset, a single merged input keeps its own id; a merge of multiple inputs defaults to 'combined'.",
                     "errorMessage": "--outname cannot contain spaces",
                     "fa_icon": "fas fa-file-signature"
                 },

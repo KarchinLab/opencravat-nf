@@ -1,4 +1,4 @@
-input,genome,runname,format
+input,genome,label,format
 sample1.vcf.gz,hg38,,
 sample2.vcf.gz,hg38,oc_sample2,
 sample3.hgvs.txt,hg19,sample3,hgvs

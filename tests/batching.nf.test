@@ -1,0 +1,132 @@
+nextflow_pipeline {
+
+    name "Test pipeline - batching (--batch_size / --merge)"
+    script "../main.nf"
+    tag "pipeline"
+    tag "batching"
+
+    test("batch_size 1, merge false - single row - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet.csv"
+                batch_size = 1
+                merge      = false
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("batch_size 1, merge false - single row - stub - versions") },
+            )
+        }
+    }
+
+    test("batch_size 1, merge false - two rows - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet_merge.csv"
+                batch_size = 1
+                merge      = false
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                // each row produced its own separate output instead of being merged
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert file("${params.outdir}/opencravat/test.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/combined.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("batch_size 1, merge false - two rows - stub - versions") },
+            )
+        }
+    }
+
+    test("batch_size 1, merge true (default merge) - two rows - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet_merge.csv"
+                batch_size = 1
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                // both rows ran as their own parallel batch, then merged into one result
+                { assert file("${params.outdir}/opencravat/combined.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/test.sqlite").exists() },
+            )
+        }
+    }
+
+    // batch_size 2 on a 4-row samplesheet groups >1 file per batch (unlike
+    // batch_size 1's one-row-per-batch case above), which is what exercises
+    // the "batch<N>" naming path -- a multi-file batch has no single row's
+    // id to reuse, unlike a single-file batch or the unbatched default.
+    test("batch_size 2, merge true - four rows - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet_batch2.csv"
+                batch_size = 2
+                reports    = "tsv"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                // two 2-file batches ran in parallel, then merged into one result
+                { assert file("${params.outdir}/opencravat/combined.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/batch1.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/batch2.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("batch_size 2, merge true - four rows - stub - versions") },
+            )
+        }
+    }
+
+    test("batch_size 2, merge false - four rows - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet_batch2.csv"
+                batch_size = 2
+                merge      = false
+                reports    = "tsv"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                // each 2-file batch stayed separate and was reported on independently
+                { assert file("${params.outdir}/opencravat/batch1.sqlite").exists() },
+                { assert file("${params.outdir}/opencravat/batch2.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/combined.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("batch_size 2, merge false - four rows - stub - versions") },
+            )
+        }
+    }
+}

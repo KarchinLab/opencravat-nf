@@ -134,11 +134,12 @@ workflow PIPELINE_INITIALISATION {
             .map { row ->
                 def input_file = row[0]
                 def genome     = row[1]
-                def runname    = row[2]
+                def label      = row[2]
                 def format     = row[3]
-                def id = runname ?: file(input_file).baseName
+                def id = label ?: file(input_file).baseName
                 def meta = [id: id]
                 if (genome) meta.genome = genome
+                if (label) meta.label = label
                 if (format) meta.format = format
                 [ meta, file(input_file) ]
             }
@@ -215,6 +216,9 @@ def validateInputParameters() {
         if (!file(params.input).isDirectory()) {
             error("--input must be the pipeline output directory when --input_format is '${params.input_format}'")
         }
+    }
+    if (params.batch_size < 0) {
+        error("--batch_size must be 0 (single batch) or a positive integer.")
     }
 }
 //
