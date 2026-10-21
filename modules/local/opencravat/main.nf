@@ -22,8 +22,8 @@ process OPENCRAVAT {
     // TODO nf-core: See section in main README for further information regarding finding and adding container addresses to the section below.
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/open-cravat:3.1.1--pyhdfd78af_0':
-        'docker.io/karchinlab/opencravat:3.1.1' }"
+        'https://depot.galaxyproject.org/singularity/open-cravat:3.2.3--pyhdfd78af_0':
+        'docker.io/karchinlab/opencravat:3.2.3' }"
 
     input:
     // Inputs are staged under input/ rather than directly into the work dir.

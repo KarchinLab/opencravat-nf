@@ -144,9 +144,9 @@ jobs:
       # It spent ~141 s -- 57% of this job -- deleting the runner's preinstalled
       # Android SDK, .NET, GHC and assorted apt packages to free ~26 GB. That is
       # sized for a pipeline pulling dozens of containers; this one pulls exactly
-      # one, open-cravat-3.1.1--pyhdfd78af_0.img at 1.09 GiB, onto a runner that
+      # one, open-cravat-3.2.3--pyhdfd78af_0.img at 1.07 GiB, onto a runner that
       # starts with ~14 GB free. For comparison the nf-test job does no cleanup
-      # at all, pulls the 2.25 GB Docker image, and still ends at 12 GB free.
+      # at all, pulls the 2.27 GB Docker image, and still ends at 12 GB free.
       #
       # So the cleanup is dropped and the headroom is reported instead, the same
       # way nf-test.yml does it: if a future container really does strain the

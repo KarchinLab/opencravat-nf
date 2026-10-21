@@ -57,5 +57,6 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 
 - Updated nf-core template from 3.5.2 to 4.0.2
 - Updated nf-core template from 4.0.2 to 4.1.0 ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
+- Updated OpenCRAVAT (`open-cravat`) from 3.1.1 to 3.2.3, which adds `oc module freeze` / `oc module install-freeze` needed for `--annotator_lock_file`. 3.2.4 is not yet on Bioconda or the Galaxy Singularity depot
 
 ### `Deprecated`

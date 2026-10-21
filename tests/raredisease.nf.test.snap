@@ -3,17 +3,17 @@
         "content": [
             {
                 "OC_RUN": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "OPENCRAVAT_SETUP": {
-                    "opencravat": "3.1.1"
+                    "opencravat": "3.2.3"
                 },
                 "Workflow": {
                     "KarchinLab/opencravat": "v1.0.0dev"
                 }
             }
         ],
-        "timestamp": "2026-06-29T07:43:49.591594077",
+        "timestamp": "2026-10-21T08:10:01.976300096",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.04.4"
