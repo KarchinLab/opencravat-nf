@@ -60,6 +60,10 @@ nextflow_process {
             // surfaced here as a bare NullPointerException instead of a
             // readable assertion failure.
             assert process.out.tsv_reports.size() == 1
+            // tsv_reports globs *.tsv so non-default tsvreporter pages
+            // (gene/sample/mapping) are kept; by default only the variant
+            // level is written.
+            assert [process.out.tsv_reports[0][1]].flatten().collect { file(it).name } == ['test.variant.tsv']
             def lines = path(process.out.tsv_reports[0][1]).readLines().findAll { !it.startsWith('#') }
             // split(..., -1) keeps empty trailing/middle fields (e.g. an
             // intronic variant's blank coding/achange columns); tokenize

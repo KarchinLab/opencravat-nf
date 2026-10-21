@@ -60,6 +60,19 @@ def genomeModules(genome) {
     return modules.getOrDefault(genome, [])
 }
 
+// Error message when separately published runs would share an output name and
+// so publish over each other, else null. The caller raises it: error() thrown
+// from a function called inside an operator closure surfaces only as an
+// InvocationTargetException, without the message.
+def duplicateRunIdsError(ids, mode) {
+    def duplicates = ids.countBy { id -> id }.findAll { _id, n -> n > 1 }.keySet()
+    return duplicates
+        ? "Cannot annotate inputs separately (${mode}): multiple runs resolve to the same " +
+          "run id (${duplicates.join(', ')}), so their outputs would overwrite each other. " +
+          "Give each row a unique 'label' in the samplesheet."
+        : null
+}
+
 workflow OPENCRAVAT {
 
     take:
@@ -115,7 +128,16 @@ workflow OPENCRAVAT {
     // MODULE: Run annotation — oc run (default) or oc vcfanno (--vcfanno)
     //
     if (params.vcfanno) {
-        OPENCRAVAT_VCFANNO(ch_samplesheet, ch_modules_dir)
+        def ch_vcfanno_input = ch_samplesheet
+            .toList()
+            .flatMap { rows ->
+                def duplicate_error = duplicateRunIdsError(rows.collect { row -> row[0].id }, '--vcfanno')
+                if (duplicate_error) {
+                    error(duplicate_error)
+                }
+                rows
+            }
+        OPENCRAVAT_VCFANNO(ch_vcfanno_input, ch_modules_dir)
     } else {
         //
         // Compute one merge-label per row (samplesheet 'label' column, or an
@@ -185,7 +207,7 @@ workflow OPENCRAVAT {
                 def batches = labeled_rows.collate(batch_size)
                 def multi_batch = batches.size() > 1
 
-                batches.withIndex(1).collect { batch, idx ->
+                def batch_tuples = batches.withIndex(1).collect { batch, idx ->
                     def genomes = batch.collect { it[0].genome ?: params.genome }.unique()
                     if (genomes.size() > 1) {
                         error(
@@ -193,6 +215,18 @@ workflow OPENCRAVAT {
                             "to different genome assemblies (${genomes.join(', ')}). Make sure --genome " +
                             "and/or the samplesheet's per-row 'genome' column agree so every row in a " +
                             "batch shares one assembly, or lower --batch_size so mismatched rows land in " +
+                            "separate batches."
+                        )
+                    }
+                    // An unset format is its own value: oc run would auto-detect it, which
+                    // can disagree with rows that force a format.
+                    def formats = batch.collect { row -> row[0].format }.unique()
+                    if (formats.size() > 1) {
+                        error(
+                            "Cannot batch these inputs into a single OpenCRAVAT run: input rows have " +
+                            "different input formats (${formats.collect { format -> format ?: 'unset' }.join(', ')}). " +
+                            "Make sure the samplesheet's per-row 'format' column agrees so every row in a " +
+                            "batch shares one format, or lower --batch_size so mismatched rows land in " +
                             "separate batches."
                         )
                     }
@@ -219,9 +253,18 @@ workflow OPENCRAVAT {
                         merge_label: batch.size() == 1 ? "${batch[0][0].label}.${file(batch[0][1]).extension}" : null,
                     ]
                     if (genomes[0]) batch_meta.genome = genomes[0]
+                    if (formats[0]) batch_meta.format = formats[0]
                     def labels = batch.collect { it[0].label }
                     [ batch_meta, batch.collect { it[1] }, labels ]
                 }
+                // With --merge false each batch is published under its own id.
+                if (multi_batch && !params.merge) {
+                    def duplicate_error = duplicateRunIdsError(batch_tuples.collect { tuple -> tuple[0].id }, '--merge false')
+                    if (duplicate_error) {
+                        error(duplicate_error)
+                    }
+                }
+                batch_tuples
             }
 
         OC_BATCH(ch_batches, ch_modules_dir)

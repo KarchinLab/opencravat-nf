@@ -23,7 +23,7 @@
                     "type": "string",
                     "enum": ["sarek", "raredisease", "oncoanalyser"],
                     "description": "Input format. Omit for a standard samplesheet. Use 'sarek' for a variantcalled.csv, or 'raredisease'/'oncoanalyser' to point --input at that pipeline's output directory.",
-                    "help_text": "When set to 'sarek', the pipeline accepts the variantcalled.csv file written by nf-core/sarek after variant calling (columns: patient,sample,variantcaller,vcf). When set to 'raredisease', --input must be the nf-core/raredisease output directory; case-level SNV VCFs are read from call_snv/genome/*_snv.vcf.gz. When set to 'oncoanalyser', --input must be the nf-core/oncoanalyser output directory; somatic VCFs are read from */purple/*.purple.somatic.vcf.gz. For all of these the --genome parameter must be set explicitly since the upstream genome names differ from opencravat-nf's (e.g. hg38).",
+                    "help_text": "When set to 'sarek', the pipeline accepts the variantcalled.csv file written by nf-core/sarek after variant calling (columns: patient,sample,variantcaller,vcf). When set to 'raredisease', --input must be the nf-core/raredisease output directory; case-level SNV VCFs are read from call_snv/genome/*_snv.vcf.gz. When set to 'oncoanalyser', --input must be the nf-core/oncoanalyser output directory; somatic VCFs are read from */purple/*.purple.somatic.vcf.gz. --genome defaults to hg38; set it if the upstream run did not use hg38, since the upstream genome names differ from opencravat-nf's.",
                     "fa_icon": "fas fa-file-import"
                 },
                 "outdir": {
