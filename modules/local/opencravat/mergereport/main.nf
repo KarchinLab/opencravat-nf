@@ -4,8 +4,8 @@ process OPENCRAVAT_MERGEREPORT {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/open-cravat:3.1.1--pyhdfd78af_0':
-        'docker.io/karchinlab/opencravat:3.1.1' }"
+        'https://depot.galaxyproject.org/singularity/open-cravat:3.2.3--pyhdfd78af_0':
+        'docker.io/karchinlab/opencravat:3.2.3' }"
 
     input:
     // sqlites/labels: one entry per upstream OC_BATCH output being finalized
