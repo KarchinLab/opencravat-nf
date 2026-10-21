@@ -24,6 +24,7 @@ nextflow_process {
                 input[0] = ['hg38', 'hg38wgs', 'tsvreporter']
                 input[1] = []
                 input[2] = 'https://opencravat-store-aws.s3.us-east-1.amazonaws.com'
+                input[3] = []
                 """
             }
         }
