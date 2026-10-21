@@ -1,0 +1,25 @@
+{
+    "annotator_lock_file - stub - versions": {
+        "content": [
+            {
+                "OC_BATCH": {
+                    "opencravat": "3.2.3"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
+                    "opencravat": "3.2.3"
+                },
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.2.3"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat": "v1.0.0dev"
+                }
+            }
+        ],
+        "timestamp": "2026-10-21T13:40:54.254101045",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.4"
+        }
+    }
+}

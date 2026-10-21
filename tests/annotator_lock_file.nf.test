@@ -1,0 +1,92 @@
+nextflow_pipeline {
+
+    name "Test pipeline - annotator lock file (--annotator_lock_file)"
+    script "../main.nf"
+    tag "pipeline"
+    tag "annotator_lock_file"
+
+    test("annotator_lock_file - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir              = "$outputDir"
+                input               = "${projectDir}/tests/data/samplesheet.csv"
+                annotator_lock_file = "${projectDir}/tests/data/annotator_lock.json"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                // the installed module versions are recorded for reuse as a lock file
+                { assert file("${params.outdir}/pipeline_info/oc-modules.lock.json").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("annotator_lock_file - stub - versions") }
+            )
+        }
+    }
+
+    test("annotator_lock_file + modules_dir re-runs setup - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir              = "$outputDir"
+                input               = "${projectDir}/tests/data/samplesheet.csv"
+                modules_dir         = "${projectDir}/tests/data/modules"
+                annotator_lock_file = "${projectDir}/tests/data/annotator_lock.json"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/pipeline_info/oc-modules.lock.json").exists() }
+            )
+        }
+    }
+
+    test("annotator_lock_file without annotators - fails") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir              = "$outputDir"
+                input               = "${projectDir}/tests/data/samplesheet.csv"
+                annotator_lock_file = "${projectDir}/tests/data/annotator_lock_no_annotators.json"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { line -> line.contains("lists no modules of type 'annotator'") } }
+            )
+        }
+    }
+
+    test("annotator_lock_file with annotators - fails") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir              = "$outputDir"
+                input               = "${projectDir}/tests/data/samplesheet.csv"
+                annotators          = "go"
+                annotator_lock_file = "${projectDir}/tests/data/annotator_lock.json"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { line -> line.contains("mutually exclusive") } }
+            )
+        }
+    }
+}

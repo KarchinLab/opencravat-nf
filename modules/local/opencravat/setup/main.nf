@@ -11,9 +11,11 @@ process OPENCRAVAT_SETUP {
     val modules
     path existing_modules_dir, stageAs: 'existing-oc-modules' // pass [] when starting from scratch
     val store_url // OpenCRAVAT module store to download from; pass null/'' for the container default
+    path lock_file // `oc module freeze` JSON of module versions to install; pass [] for none
 
     output:
     path "oc-modules", emit: modules_dir
+    path "oc-modules.lock.json", emit: lock
     tuple val(task.process), val('opencravat'), eval('oc version'), emit: versions, topic: versions
 
     when:
@@ -65,15 +67,20 @@ process OPENCRAVAT_SETUP {
         ? "cp -rsL \"\$(readlink -f ${existing_modules_dir})\" oc-modules"
         : "mkdir -p oc-modules\n    oc module install-base --md oc-modules"
     def install_cmd = modules_list ? "oc module install -y ${modules_list} --md oc-modules" : ""
+    // Runs after install_cmd so the locked versions win over anything it pulled in.
+    def lock_cmd = lock_file ? "oc module install-freeze -y ${lock_file} --md oc-modules" : ""
     """
     ${store_cmd}
     ${seed_cmd}
     ${install_cmd}
+    ${lock_cmd}
+    oc module freeze --md oc-modules > oc-modules.lock.json
     """
 
     stub:
     """
     mkdir -p oc-modules
     touch oc-modules/.stub
+    echo '[]' > oc-modules.lock.json
     """
 }
