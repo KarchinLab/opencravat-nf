@@ -91,7 +91,7 @@ main.nf
 | `nextflow_schema.json`                                        | All pipeline parameter definitions and validation rules                  |
 | `assets/schema_input.json`                                    | Samplesheet column schema                                                |
 | `conf/base.config`                                            | Default process resource labels                                          |
-| `conf/modules.config`                                         | Per-module output publish settings                                       |
+| `conf/modules.config`                                         | Per-module `ext.args`                                                    |
 | `tests/default.nf.test`                                       | Integration test using nf-test snapshot testing                          |
 
 ### Samplesheet format
@@ -125,7 +125,7 @@ Processes are tagged with labels like `process_single`, `process_low`, `process_
 ### nf-core conventions to follow
 
 - New processes belong in `modules/local/` or are imported from `modules/nf-core/`
-- Module output publishing is configured in `conf/modules.config`
+- Outputs are published with workflow outputs: emit the channel up to the entry workflow in `main.nf`, add it to `publish:`, and give it a target in the `output {}` block. Do not add `publishDir`
 - Software versions must be emitted via the `versions` channel topic (`Channel.topic("versions")`)
 - Parameters must be declared in `nextflow_schema.json` to be validated
 - Use `-c` only for resource/infrastructure config, never for pipeline parameters

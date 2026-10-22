@@ -27,6 +27,7 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 
 ### `Changed`
 
+- Results are published with Nextflow workflow outputs (the `output {}` block in `main.nf`) instead of per-process `publishDir` settings. The published layout under `--outdir` and `--publish_dir_mode` are unchanged
 - **Breaking:** default behavior changed from "one `oc run` invocation per input row" to "annotate all input rows in a single batch, one `oc run` invocation." All rows in a batch must resolve to the same genome assembly (`genome` column, or `--genome` if unset); the pipeline validates this and fails with a clear error if rows disagree. Pass `--batch_size 1` to restore the previous per-row behavior ([#OC-757](https://github.com/KarchinLab/opencravat-nf/issues/OC-757))
 - **Breaking:** `--splitruns` retired, replaced by `--batch_size`/`--merge` (see `Added` above) - these separate two decisions `--splitruns` conflated: how inputs are grouped into `oc run` invocations, and whether the results get combined afterward ([#OC-834](https://github.com/KarchinLab/opencravat-nf/issues/OC-834))
 - **Breaking:** samplesheet column `runname` renamed to `label`, reflecting its expanded role - it now also names a batch's samples for merging purposes, not just a standalone batch's own output file ([#OC-834](https://github.com/KarchinLab/opencravat-nf/issues/OC-834))

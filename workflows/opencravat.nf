@@ -116,27 +116,28 @@ workflow OPENCRAVAT {
     //                                               genome/reporter module is missing,
     //                                               in which case seed and install just those
     //
-    def modules_dir = params.modules_dir ? file(params.modules_dir) : null
-    def reuse_modules_dir = modules_dir && !params.annotators && !params.annotator_lock_file
+    def existing_modules_dir = params.modules_dir ? file(params.modules_dir) : null
+    def reuse_modules_dir = existing_modules_dir && !params.annotators && !params.annotator_lock_file
     def ch_install = ch_oc_modules
-        .map { mods -> reuse_modules_dir ? missingModules(modules_dir, mods) : mods }
+        .map { mods -> reuse_modules_dir ? missingModules(existing_modules_dir, mods) : mods }
         .filter { mods -> !reuse_modules_dir || mods }
 
     def store_url = resolveStoreUrl()
     log.info("OpenCRAVAT module store: ${store_url}")
     OPENCRAVAT_SETUP(
         ch_install,
-        modules_dir ?: [],
+        existing_modules_dir ?: [],
         store_url,
         params.annotator_lock_file ? file(params.annotator_lock_file) : []
     )
-    def ch_modules_dir = modules_dir
-        ? OPENCRAVAT_SETUP.out.modules_dir.ifEmpty(modules_dir).first()
+    def ch_modules_dir = existing_modules_dir
+        ? OPENCRAVAT_SETUP.out.modules_dir.ifEmpty(existing_modules_dir).first()
         : OPENCRAVAT_SETUP.out.modules_dir
 
     //
     // MODULE: Run annotation — oc run (default) or oc vcfanno (--vcfanno)
     //
+    def ch_annotations
     if (params.vcfanno) {
         def ch_vcfanno_input = ch_samplesheet
             .toList()
@@ -148,6 +149,7 @@ workflow OPENCRAVAT {
                 rows
             }
         OPENCRAVAT_VCFANNO(ch_vcfanno_input, ch_modules_dir)
+        ch_annotations = OPENCRAVAT_VCFANNO.out.vcf
     } else {
         //
         // Compute one merge-label per row (samplesheet 'label' column, or an
@@ -298,6 +300,17 @@ workflow OPENCRAVAT {
             : Channel.value([])
 
         OPENCRAVAT_MERGEREPORT(ch_mergereport_input, ch_modules_dir, ch_report_filter)
+
+        // A batch's own sqlite is superseded by the merged result when a real
+        // multi-database merge follows (meta.skip_postaggregator), so it isn't published.
+        ch_annotations = OC_BATCH.out.sqlite
+            .filter { meta, _sqlite -> !meta.skip_postaggregator }
+            .mix(
+                OPENCRAVAT_MERGEREPORT.out.sqlite,
+                OPENCRAVAT_MERGEREPORT.out.tsv_reports,
+                OPENCRAVAT_MERGEREPORT.out.vcf_reports,
+                OPENCRAVAT_MERGEREPORT.out.excel_reports
+            )
     }
 
     //
@@ -315,15 +328,17 @@ workflow OPENCRAVAT {
         }
         .mix(softwareVersionsToYAML(Channel.empty()))
         .collectFile(
-            storeDir: "${params.outdir}/pipeline_info",
-            name:  'opencravat_software_'  + 'versions.yml',
+            name: 'opencravat_software_versions.yml',
             sort: true,
             newLine: true
         ).set { ch_collated_versions }
 
 
     emit:
-    versions       = ch_collated_versions        // channel: [ path(versions.yml) ]
+    annotations = ch_annotations                       // channel: [ val(meta), path(sqlite/report/vcf) ]
+    modules_dir = OPENCRAVAT_SETUP.out.modules_dir     // channel: path(oc-modules)
+    module_lock = OPENCRAVAT_SETUP.out.lock            // channel: path(oc-modules.lock.json)
+    versions    = ch_collated_versions                 // channel: path(versions.yml)
 
 }
 
