@@ -128,4 +128,5 @@ Processes are tagged with labels like `process_single`, `process_low`, `process_
 - Outputs are published with workflow outputs: emit the channel up to the entry workflow in `main.nf`, add it to `publish:`, and give it a target in the `output {}` block. Do not add `publishDir`
 - Software versions must be emitted via the `versions` channel topic (`Channel.topic("versions")`)
 - Parameters must be declared in `nextflow_schema.json` to be validated
+- Boolean and integer parameters must also be typed in the `params {}` block in `main.nf`, or command-line values arrive as strings (`--merge false` would be truthy). Defaults stay in `nextflow.config`
 - Use `-c` only for resource/infrastructure config, never for pipeline parameters

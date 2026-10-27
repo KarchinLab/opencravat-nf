@@ -38,6 +38,7 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 
 ### `Fixed`
 
+- True/false and number options given on the command line (e.g. `--merge false`, `--batch_size 1`) no longer fail parameter validation with "Value is [string] but should be [boolean]". `main.nf` now declares their types in a `params {}` block, so Nextflow converts the values itself
 - The samplesheet's `format` column is now passed to `oc run` as `-i`; it was previously parsed but ignored. All rows in a batch must share the same `format` (or all leave it unset), otherwise the pipeline fails and suggests lowering `--batch_size`
 - `--input_format sarek` run ids now include the variant caller (`<sample>_<variantcaller>`), so a sample called by several callers no longer produces colliding outputs under `--merge false`
 - `--reports` together with `--vcfanno` now fails with an error instead of being silently ignored

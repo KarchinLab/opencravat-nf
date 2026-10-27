@@ -52,6 +52,30 @@ nextflow_pipeline {
         }
     }
 
+    test("batch_size 1, merge false - given as strings - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "${projectDir}/tests/data/samplesheet_merge.csv"
+                // the command line passes every value as a string
+                batch_size = "1"
+                merge      = "false"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
+                { assert file("${params.outdir}/opencravat/test.sqlite").exists() },
+                { assert !file("${params.outdir}/opencravat/combined.sqlite").exists() }
+            )
+        }
+    }
+
     test("batch_size 1, merge true (default merge) - two rows - stub") {
 
         options "-stub"

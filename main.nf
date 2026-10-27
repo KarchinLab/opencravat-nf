@@ -19,6 +19,27 @@ include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_open
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    PARAMETER TYPES
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+// Nextflow converts command-line values to these types, so `--merge false` is false
+// rather than the truthy string "false". Defaults stay in nextflow.config.
+params {
+    vcfanno:          Boolean
+    batch_size:       Integer
+    merge:            Boolean
+    save_modules_dir: Boolean
+    plaintext_email:  Boolean
+    monochrome_logs:  Boolean
+    help_full:        Boolean
+    show_hidden:      Boolean
+    version:          Boolean
+    validate_params:  Boolean
+}
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     NAMED WORKFLOWS FOR PIPELINE
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
