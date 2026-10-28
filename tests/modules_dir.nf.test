@@ -35,10 +35,10 @@ nextflow_pipeline {
     }
 
     //
-    // --modules_dir with no --annotators: the existing directory is reused
-    // directly and OPENCRAVAT_SETUP is skipped entirely (run_setup == false),
-    // so no <outdir>/modules/ directory is created and the supplied modules
-    // directory is passed straight through to oc run.
+    // --modules_dir with no --annotators, already holding the hg38 mappers: the
+    // existing directory is reused directly and OPENCRAVAT_SETUP is skipped
+    // entirely, so no <outdir>/modules/ directory or lock file is created and
+    // the supplied modules directory is passed straight through to oc run.
     //
     test("modules_dir reuse - stub") {
 
@@ -58,6 +58,7 @@ nextflow_pipeline {
                 { assert file("${params.outdir}/opencravat/test.hg38.sqlite").exists() },
                 // OPENCRAVAT_SETUP never ran, so nothing is published to modules/
                 { assert !file("${params.outdir}/modules").exists() },
+                { assert !file("${params.outdir}/pipeline_info/oc-modules.lock.json").exists() },
                 { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("modules_dir reuse - stub - versions") }
             )
         }
@@ -88,6 +89,33 @@ nextflow_pipeline {
                 // setup ran (seed + install) but save_modules_dir is off -> nothing saved
                 { assert !file("${params.outdir}/modules/oc-modules").exists() },
                 { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("modules_dir + annotators re-runs setup - stub - versions") }
+            )
+        }
+    }
+
+    //
+    // --modules_dir with no --annotators, but a requested reporter is not
+    // installed there: OPENCRAVAT_SETUP must run (seeded from the directory)
+    // to install it, rather than handing oc run a directory without it.
+    //
+    test("modules_dir missing a reporter re-runs setup - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir      = "$outputDir"
+                input       = "${projectDir}/tests/data/samplesheet.csv"
+                modules_dir = "${projectDir}/tests/data/modules"
+                reports     = "excel"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().any { t -> t.name.contains('OPENCRAVAT_SETUP') } },
+                { assert file("${params.outdir}/pipeline_info/oc-modules.lock.json").exists() }
             )
         }
     }

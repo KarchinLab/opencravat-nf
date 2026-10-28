@@ -211,6 +211,21 @@ def validateInputParameters() {
     if (params.annotators && params.annotator_lock_file) {
         error("--annotators and --annotator_lock_file are mutually exclusive. Please provide only one.")
     }
+    if (params.annotator_lock_file) {
+        def lock = file(params.annotator_lock_file)
+        def entries
+        try {
+            entries = new groovy.json.JsonSlurper().parseText(lock.text)
+        } catch (Exception e) {
+            error("--annotator_lock_file ${lock} is not valid JSON: ${e.message}")
+        }
+        if (!(entries instanceof List) || !entries.every { m -> m instanceof Map && m.name && m.version }) {
+            error("--annotator_lock_file ${lock} must be a JSON array of {name, version, type} objects, as written by `oc module freeze`.")
+        }
+        if (!entries.any { m -> m.type == 'annotator' }) {
+            error("--annotator_lock_file ${lock} lists no modules of type 'annotator'.")
+        }
+    }
     if (params.report_filter && !params.reports) {
         error("--report_filter requires --reports: the filter is applied when reports are generated from the annotated result.")
     }

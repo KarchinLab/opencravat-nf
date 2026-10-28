@@ -73,6 +73,11 @@ def duplicateRunIdsError(ids, mode) {
         : null
 }
 
+// The modules in `required` that are not installed in OC modules directory `md`
+def missingModules(md, required) {
+    return required.findAll { name -> !file("${md}/*/${name}/${name}.yml") }
+}
+
 workflow OPENCRAVAT {
 
     take:
@@ -105,24 +110,29 @@ workflow OPENCRAVAT {
 
     //
     // Resolve the modules directory:
-    //   - existing dir + no new annotators → use it directly, skip setup
-    //   - existing dir + new annotators    → seed setup from existing dir
-    //   - no existing dir                  → run setup from scratch
+    //   - no existing dir                         → run setup from scratch
+    //   - existing dir + annotators or lock file  → seed setup from existing dir
+    //   - existing dir otherwise                  → use it directly, unless a required
+    //                                               genome/reporter module is missing,
+    //                                               in which case seed and install just those
     //
-    def run_setup = !params.modules_dir || params.annotators || params.annotator_lock_file
-    def ch_modules_dir
+    def modules_dir = params.modules_dir ? file(params.modules_dir) : null
+    def reuse_modules_dir = modules_dir && !params.annotators && !params.annotator_lock_file
+    def ch_install = ch_oc_modules
+        .map { mods -> reuse_modules_dir ? missingModules(modules_dir, mods) : mods }
+        .filter { mods -> !reuse_modules_dir || mods }
 
-    if (run_setup) {
-        def ch_seed = params.modules_dir
-            ? Channel.value(file(params.modules_dir))
-            : Channel.value([])
-        def store_url = resolveStoreUrl()
-        log.info("OpenCRAVAT module store: ${store_url}")
-        OPENCRAVAT_SETUP(ch_oc_modules, ch_seed, Channel.value(store_url))
-        ch_modules_dir = OPENCRAVAT_SETUP.out.modules_dir
-    } else {
-        ch_modules_dir = Channel.value(file(params.modules_dir))
-    }
+    def store_url = resolveStoreUrl()
+    log.info("OpenCRAVAT module store: ${store_url}")
+    OPENCRAVAT_SETUP(
+        ch_install,
+        modules_dir ?: [],
+        store_url,
+        params.annotator_lock_file ? file(params.annotator_lock_file) : []
+    )
+    def ch_modules_dir = modules_dir
+        ? OPENCRAVAT_SETUP.out.modules_dir.ifEmpty(modules_dir).first()
+        : OPENCRAVAT_SETUP.out.modules_dir
 
     //
     // MODULE: Run annotation — oc run (default) or oc vcfanno (--vcfanno)

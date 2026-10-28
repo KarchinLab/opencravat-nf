@@ -109,14 +109,14 @@ sample2.vcf,hg19,,
 
 ### Pipeline parameters of note
 
-| Parameter               | Description                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| `--annotators`          | Comma-separated OpenCRAVAT annotator list                                                  |
-| `--annotator-lock-file` | Pin exact annotator versions (mutually exclusive with `--annotators`)                      |
-| `--reports`             | Report formats to generate: `vcf`, `tsv`, `excel`                                          |
-| `--vcfanno`             | Fast VCF-only mode (no SQLite output); requires VCF input                                  |
-| `--batch_size`          | Input files per `oc run` invocation; `0` (default) = one batch, `1` = independent/parallel |
-| `--merge`               | Combine all batch outputs into one result (default `true`)                                 |
+| Parameter               | Description                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `--annotators`          | Comma-separated OpenCRAVAT annotator list                                                          |
+| `--annotator_lock_file` | Pin exact module versions with an `oc module freeze` JSON (mutually exclusive with `--annotators`) |
+| `--reports`             | Report formats to generate: `vcf`, `tsv`, `excel`                                                  |
+| `--vcfanno`             | Fast VCF-only mode (no SQLite output); requires VCF input                                          |
+| `--batch_size`          | Input files per `oc run` invocation; `0` (default) = one batch, `1` = independent/parallel         |
+| `--merge`               | Combine all batch outputs into one result (default `true`)                                         |
 
 ### Process resource labels (`conf/base.config`)
 

@@ -121,7 +121,8 @@
                     "type": "string",
                     "format": "file-path",
                     "exists": true,
-                    "description": "Lock file pinning exact annotator versions. Mutually exclusive with --annotators.",
+                    "description": "JSON lock file pinning exact OpenCRAVAT module versions, as written by `oc module freeze`. Mutually exclusive with --annotators.",
+                    "help_text": "A JSON array of {name, version, type} objects. Every listed module is installed at its pinned version (`oc module install-freeze`), and `oc run` uses exactly the listed annotators. Each run writes one to <outdir>/pipeline_info/oc-modules.lock.json, so a previous run can be reproduced by passing that file here.",
                     "fa_icon": "fas fa-lock"
                 },
                 "reports": {

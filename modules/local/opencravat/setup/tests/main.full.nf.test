@@ -27,6 +27,7 @@ nextflow_process {
                 input[0] = ['hg38']
                 input[1] = file("${projectDir}/modules/local/opencravat/setup/tests/data/seed-modules", checkIfExists: true)
                 input[2] = 'https://opencravat-store-aws.s3.us-east-1.amazonaws.com'
+                input[3] = []
                 """
             }
         }
@@ -41,6 +42,36 @@ nextflow_process {
                 // newly installed mapper module present (installed under mappers/)
                 { assert file("${process.out.modules_dir[0]}/mappers/hg38").exists() },
                 { assert snapshot(process.out.versions).match() }
+            )
+        }
+    }
+
+    test("setup - install lock file into seed") {
+
+        // Existing dir + lock file: seeds from the existing dir, then
+        // `oc module install-freeze` installs the pinned version on top, and
+        // `oc module freeze` records what ended up installed. cgl is ~400 kB,
+        // so this exercises the real store without the hg38 mapper download.
+        when {
+            process {
+                """
+                input[0] = []
+                input[1] = file("${projectDir}/modules/local/opencravat/setup/tests/data/seed-modules", checkIfExists: true)
+                input[2] = 'https://opencravat-store-aws.s3.us-east-1.amazonaws.com'
+                input[3] = file("${projectDir}/tests/data/annotator_lock.json", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert file("${process.out.modules_dir[0]}/.seeded").exists() },
+                { assert file("${process.out.modules_dir[0]}/annotators/cgl/cgl.yml").exists() },
+                {
+                    def lock = new groovy.json.JsonSlurper().parse(file(process.out.lock[0]))
+                    assert lock.find { m -> m.name == 'cgl' } == [name: 'cgl', version: '1.1.0', type: 'annotator']
+                }
             )
         }
     }

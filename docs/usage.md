@@ -47,7 +47,7 @@ Whenever a result combines samples from more than one input file, each row's sam
 | Option                | Description                                                                                                                                                                             |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules                                         |
-| --annotator-lock-file | annotator version file, to specify exact annotator configuration. Mutually exclusive with the `--annotators` option.                                                                    |
+| --annotator_lock_file | JSON module version lock file, as written by `oc module freeze`. Mutually exclusive with `--annotators`. See [Pinning module versions](#pinning-module-versions)                        |
 | --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                                                          |
 | --report_filter       | path to an OpenCRAVAT filter JSON file, applied when generating reports (requires `--reports`; not supported with `--vcfanno`). See [Filtering report output](#filtering-report-output) |
 | --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                                                              |
@@ -90,8 +90,8 @@ Set it explicitly to override:
 ```
 
 The store only affects where modules are downloaded from; annotation results
-are identical. A run that reuses an existing `--modules_dir` and installs
-nothing new never contacts a store at all.
+are identical. A run that reuses an existing `--modules_dir` that already holds
+every module it needs never contacts a store at all.
 
 ## Filtering report output
 
@@ -319,6 +319,8 @@ By default, the pipeline downloads a fresh modules directory into the Nextflow w
 
 When `--save_modules_dir` is set, the modules directory is written to `<outdir>/modules/`.
 
+With `--modules_dir` alone, the genome mappers and reporters the run needs are checked against the directory; any that are missing are installed into a seeded copy (see below) rather than failing in `oc run`.
+
 ### How seeding an existing directory works
 
 Any run where `--modules_dir` is set together with `--annotators` or `--annotator_lock_file` needs to install something on top of the existing directory. Rather than mutating that directory in place, the pipeline builds a new `oc-modules` directory in the Nextflow work directory: it seeds it from the existing one, then runs `oc module install` on top.
@@ -330,9 +332,22 @@ The seed step itself is a per-file symlink farm (`cp -rs`), not a byte copy: it 
 
 The symlinks are per-file rather than per-directory, and that granularity matters for correctness, not just cost: `oc module install` never edits a module's files in place, only replaces a module wholesale (removes its existing files, moves new ones in). Because every module directory in the seeded copy is a real directory containing symlinked files, that removal only unlinks the copy's own symlinks -- the original file in `--modules_dir` is never touched. Symlinking a whole module directory instead of its individual files would not have this property: `oc module install` would list and delete straight through the directory symlink into the original.
 
+### Pinning module versions
+
+Every run that assembles a modules directory records the exact module versions it used in `<outdir>/pipeline_info/oc-modules.lock.json`, written by `oc module freeze`:
+
+```json
+[
+  { "name": "clinvar", "version": "2024.07.01", "type": "annotator" },
+  { "name": "hg38", "version": "1.12.0", "type": "mapper" }
+]
+```
+
+Pass that file (or one written by `oc module freeze` against any modules directory) as `--annotator_lock_file` to reproduce the run: the pipeline installs every listed module at its pinned version with `oc module install-freeze`, and `oc run` uses exactly the listed annotators. The lock file must list at least one module of type `annotator`, and cannot be combined with `--annotators`.
+
 ### Using a lock file with an existing directory
 
-`--annotator_lock_file` can be combined with `--modules_dir`. The pipeline seeds `oc-modules` from the existing directory (see [How seeding an existing directory works](#how-seeding-an-existing-directory-works) above) and installs the locked annotator versions on top of it. This is useful when you want a reproducible, pinned set of annotators but already have a base directory with genome mappers and other large modules pre-installed.
+`--annotator_lock_file` can be combined with `--modules_dir`. The pipeline seeds `oc-modules` from the existing directory (see [How seeding an existing directory works](#how-seeding-an-existing-directory-works) above) and installs the locked versions on top of it; modules already present at the locked version are not downloaded again. Annotators in the existing directory that the lock file does not list are not run.
 
 ### Disk space guidance
 
