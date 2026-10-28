@@ -39,6 +39,12 @@ workflow KARCHINLAB_OPENCRAVAT {
     OPENCRAVAT (
         samplesheet
     )
+
+    emit:
+    annotations = OPENCRAVAT.out.annotations
+    modules_dir = OPENCRAVAT.out.modules_dir
+    module_lock = OPENCRAVAT.out.module_lock
+    versions    = OPENCRAVAT.out.versions
 }
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -81,6 +87,23 @@ workflow {
         params.monochrome_logs,
         params.hook_url,
     )
+
+    publish:
+    annotations   = KARCHINLAB_OPENCRAVAT.out.annotations
+    modules_dir   = params.save_modules_dir ? KARCHINLAB_OPENCRAVAT.out.modules_dir : channel.empty()
+    pipeline_info = KARCHINLAB_OPENCRAVAT.out.versions.mix(KARCHINLAB_OPENCRAVAT.out.module_lock)
+}
+
+output {
+    annotations {
+        path 'opencravat'
+    }
+    modules_dir {
+        path 'modules'
+    }
+    pipeline_info {
+        path 'pipeline_info'
+    }
 }
 
 /*
