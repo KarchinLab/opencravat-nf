@@ -1,0 +1,25 @@
+{
+    "reports sigprofiler - real report - versions": {
+        "content": [
+            {
+                "OC_BATCH": {
+                    "opencravat": "3.2.3"
+                },
+                "OPENCRAVAT_MERGEREPORT": {
+                    "opencravat": "3.2.3"
+                },
+                "OPENCRAVAT_SETUP": {
+                    "opencravat": "3.2.3"
+                },
+                "Workflow": {
+                    "KarchinLab/opencravat-nf": "v0.9.0"
+                }
+            }
+        ],
+        "timestamp": "2026-11-29T22:23:33.082653",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.4"
+        }
+    }
+}

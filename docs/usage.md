@@ -32,11 +32,11 @@ sample3.hgvs.txt,hg19,sample3,hgvs
 
 ### Batching and merging runs
 
-Input rows are grouped into batches of `--batch_size` input files each, and each batch is annotated with its own `oc run` invocation. By default (`--batch_size 0`), every row - or every file discovered via `--input_format sarek`/`raredisease`/`oncoanalyser` - lands in a single batch, so there's exactly one `oc run` invocation covering everything. Pass `--batch_size 1` to annotate every input file independently and in parallel instead (the pipeline's original, pre-v1.0.0 behavior); values greater than 1 split the samplesheet into that many files per batch. `--batch_size` has no effect in `--vcfanno` mode, which always processes each input file independently.
+Input rows are grouped into batches of `--batch_size` input files each, and each batch is annotated with its own `oc run` invocation. By default (`--batch_size 0`), every row - or every file discovered via `--input_format sarek`/`raredisease`/`oncoanalyser` - lands in a single batch, so there's exactly one `oc run` invocation covering everything. Pass `--batch_size 1` to annotate every input file independently and in parallel instead; values greater than 1 split the samplesheet into that many files per batch. `--batch_size` has no effect in `--vcfanno` mode, which always processes each input file independently.
 
 Because a single `oc run` invocation can only target one genome assembly, all rows in a batch must resolve to the same effective genome (a row's `genome` column, or `--genome` if unset). The pipeline validates this per batch and fails with a clear error if rows disagree - set a consistent `--genome`/`genome` column, or lower `--batch_size` so mismatched rows land in separate batches, to resolve it. The same applies to the `format` column: rows in a batch must all force the same format or all leave it unset.
 
-By default (`--merge true`), every batch's output is then combined with `oc util mergesqlite` into a single result named using `--outname`, and reports (`--reports`) are generated from that merged result. If `--outname` is unset: a single input keeps its own id (so a one-row samplesheet produces the same filename regardless of `--batch_size`), while merging multiple inputs falls back to `combined`. `oc util mergesqlite` correctly disambiguates samples across batches (see [Sample IDs across batches](#sample-ids-across-batches) below), so this is a genuine merge, not a lossy concatenation. Pass `--merge false` to keep each batch's output separate and reported on independently instead - with `--batch_size 1` this reproduces the pipeline's pre-v1.0.0 per-file behavior exactly.
+By default (`--merge true`), every batch's output is then combined with `oc util mergesqlite` into a single result named using `--outname`, and reports (`--reports`) are generated from that merged result. If `--outname` is unset: a single input keeps its own id (so a one-row samplesheet produces the same filename regardless of `--batch_size`), while merging multiple inputs falls back to `combined`. `oc util mergesqlite` correctly disambiguates samples across batches (see [Sample IDs across batches](#sample-ids-across-batches) below), so this is a genuine merge, not a lossy concatenation. Pass `--merge false` to keep each batch's output separate and reported on independently instead.
 
 ### Sample IDs across batches
 
@@ -48,7 +48,7 @@ Whenever a result combines samples from more than one input file, each row's sam
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules                                         |
 | --annotator_lock_file | JSON module version lock file, as written by `oc module freeze`. Mutually exclusive with `--annotators`. See [Pinning module versions](#pinning-module-versions)                        |
-| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                                                          |
+| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`, `sigprofiler`                                                                                           |
 | --report_filter       | path to an OpenCRAVAT filter JSON file, applied when generating reports (requires `--reports`; not supported with `--vcfanno`). See [Filtering report output](#filtering-report-output) |
 | --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                                                              |
 | --batch_size          | number of input files per `oc run` invocation (batch); default `0` puts every input in one batch, `1` annotates each independently and in parallel                                      |
@@ -98,7 +98,7 @@ every module it needs never contacts a store at all.
 OpenCRAVAT filtering is a post-annotation step: `oc run` always annotates every
 input variant into the SQLite result database first, then applies the filter
 when generating reports (`--reports`) from that database. The SQLite output
-itself is left unfiltered — only the report files (`tsv`/`vcf`/`excel`)
+itself is left unfiltered — only the report files (`tsv`/`vcf`/`excel`/`sigprofiler`)
 reflect the filter. Use `--report_filter` to point at a filter file:
 
 ```bash
@@ -133,7 +133,7 @@ exist.
 
 ### Example: coding-change or splice-impactful variants
 
-A common use case is cutting a WGS callset down to variants that are either a
+A common use case is filtering a WGS callset down to variants that are either a
 protein-altering coding change, or intronic with a high-impact
 [SpliceAI](https://github.com/KarchinLab/open-cravat-modules-karchinlab/tree/master/annotators/spliceai)
 score. This keeps a variant if either:

@@ -128,7 +128,8 @@
                 },
                 "reports": {
                     "type": "string",
-                    "description": "Comma-separated report formats to generate (vcf, tsv, excel).",
+                    "description": "Comma-separated report formats to generate (vcf, tsv, excel, sigprofiler).",
+                    "help_text": "Each value names an OpenCRAVAT reporter: `vcf`, `tsv` and `excel` produce those formats, and `sigprofiler` runs the SigProfiler reporter, which writes `<name>.sigprofiler.tsv` in the CNAqc joint-table format consumed by the nf-core/sigprofiler module. In general `--reports <name>` installs and runs the `<name>reporter` module, so any reporter in the OpenCRAVAT store can be requested this way.",
                     "fa_icon": "fas fa-file-export"
                 },
                 "report_filter": {
@@ -149,15 +150,15 @@
                     "type": "integer",
                     "default": 0,
                     "minimum": 0,
-                    "description": "Number of input files per 'oc run' invocation (batch). 0 (default) puts every input in a single batch - the pipeline's original merged behavior. 1 annotates each input file independently and in parallel.",
-                    "help_text": "Input rows are grouped into batches of --batch_size input files each, and each batch is annotated with its own 'oc run' invocation. The default, 0, puts every row into a single batch (one 'oc run' call covering the whole samplesheet). --batch_size 1 annotates every input file independently and in parallel - the pipeline's pre-v1.0.0 behavior. Values greater than 1 split the samplesheet into that many files per batch. See --merge for what happens to batch outputs afterward. This option has no effect in --vcfanno mode, which always processes each input file independently.",
+                    "description": "Number of input files per 'oc run' invocation (batch). 0 (default) puts every input in a single batch. 1 annotates each input file independently and in parallel.",
+                    "help_text": "Input rows are grouped into batches of --batch_size input files each, and each batch is annotated with its own 'oc run' invocation. The default, 0, puts every row into a single batch (one 'oc run' call covering the whole samplesheet). --batch_size 1 annotates every input file independently and in parallel. Values greater than 1 split the samplesheet into that many files per batch. See --merge for what happens to batch outputs afterward. This option has no effect in --vcfanno mode, which always processes each input file independently.",
                     "fa_icon": "fas fa-object-ungroup"
                 },
                 "merge": {
                     "type": "boolean",
                     "default": true,
                     "description": "Combine all batch outputs into a single merged SQLite result (named via --outname) after annotation. Set to false to keep each batch's output separate.",
-                    "help_text": "When true (default), every batch's SQLite output is combined with 'oc util mergesqlite' into one result named using --outname, and reports (--reports) are generated from that merged result. When false, each batch's output is kept separate and reported on independently - with --batch_size 1 this reproduces the pipeline's pre-v1.0.0 per-file behavior. Has no effect in --vcfanno mode.",
+                    "help_text": "When true (default), every batch's SQLite output is combined with 'oc util mergesqlite' into one result named using --outname, and reports (--reports) are generated from that merged result. When false, each batch's output is kept separate and reported on independently. Has no effect in --vcfanno mode.",
                     "fa_icon": "fas fa-object-group"
                 },
                 "outname": {

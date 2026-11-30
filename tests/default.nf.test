@@ -96,4 +96,25 @@ nextflow_pipeline {
             )
         }
     }
+
+    test("default - warn - no modules resolved") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir          = "$outputDir"
+                input           = "${projectDir}/tests/data/samplesheet_no_genome.csv"
+                validate_params = false
+                genome          = ''
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().any { it.name.contains("OPENCRAVAT_SETUP (0 OC modules)") } },
+            )
+        }
+    }
 }
