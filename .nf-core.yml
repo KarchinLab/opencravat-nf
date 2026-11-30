@@ -1,43 +1,50 @@
-repository_type: pipeline
-
-nf_core_version: 4.1.0
-
 lint:
+  actions_awsfulltest: false
+  actions_nf_test: false
+  files_exist:
+    - conf/igenomes.config
+    - conf/igenomes_ignored.config
+    - assets/multiqc_config.yml
+    - CODE_OF_CONDUCT.md
+    - assets/nf-core-opencravat_logo_light.png
+    - docs/images/nf-core-opencravat_logo_light.png
+    - docs/images/nf-core-opencravat_logo_dark.png
+    - .github/ISSUE_TEMPLATE/config.yml
+    - .github/workflows/branch.yml
+    - .github/actions/get-shards/action.yml
+    - .github/actions/nf-test/action.yml
   files_unchanged:
+    - assets/sendmail_template.txt
     - CODE_OF_CONDUCT.md
     - assets/nf-core-opencravat_logo_light.png
     - docs/images/nf-core-opencravat_logo_light.png
     - docs/images/nf-core-opencravat_logo_dark.png
     - .github/ISSUE_TEMPLATE/bug_report.yml
     - .github/PULL_REQUEST_TEMPLATE.md
+    - .github/workflows/linting.yml
     - assets/email_template.txt
     - docs/README.md
-    - assets/sendmail_template.txt
+    - .prettierignore
+  included_configs: false
+  multiqc_config: false
   nextflow_config:
     - manifest.name
     - manifest.homePage
-  multiqc_config: false
-  files_exist:
-    - CODE_OF_CONDUCT.md
-    - assets/nf-core-opencravat_logo_light.png
-    - docs/images/nf-core-opencravat_logo_light.png
-    - docs/images/nf-core-opencravat_logo_dark.png
-    - .github/ISSUE_TEMPLATE/config.yml
-    - .github/workflows/awstest.yml
-    - .github/workflows/awsfulltest.yml
-    - assets/multiqc_config.yml
-
+  nf_test_content:
+    - tests/oc_store_url.nf.test
+nf_core_version: 4.2.2
+repository_type: pipeline
 template:
-  org: KarchinLab
-  name: opencravat
+  author: Charles Vaske
   description: OpenCravat analyses and annotates germline and somatic human genome
     variants
-  author: Charles Vaske
-  version: 1.0.0dev
-  force: true
-  outdir: tmpl2
+  force: false
+  is_nfcore: false
+  name: opencravat
+  org: KarchinLab
+  outdir: .
   skip_features:
     - multiqc
     - fastqc
     - gpu
-  is_nfcore: false
+  version: 1.0.0dev
