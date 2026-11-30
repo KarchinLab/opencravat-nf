@@ -106,6 +106,12 @@ workflow OPENCRAVAT {
         .unique()
         .toList()
 
+    ch_oc_modules.subscribe { modules ->
+        if (modules.isEmpty()) {
+            log.warn 'No OpenCRAVAT modules resolved to install (check --annotators, --reports, --genome) -- OPENCRAVAT_SETUP will only fetch the base module set.'
+        }
+    }
+
     //
     // Resolve the modules directory:
     //   - no existing dir                         → run setup from scratch
