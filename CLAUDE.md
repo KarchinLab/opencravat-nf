@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is `KarchinLab/opencravat-nf`, a Nextflow DSL2 bioinformatics pipeline for annotating human genome variants using [OpenCRAVAT](https://opencravat.org/). Built on the nf-core template (v3.5.2). The pipeline is versioned as v1.0.0dev, but OpenCRAVAT annotation is already implemented: `workflows/opencravat.nf` installs the required OC modules (`OPENCRAVAT_SETUP`, i.e. `oc module install-base` / `oc module install`) and runs annotation via either `OPENCRAVAT` (`oc run`, default — emits SQLite + optional TSV/VCF/Excel reports) or `OPENCRAVAT_VCFANNO` (`oc vcfanno`, fast VCF-only mode via `--vcfanno`).
+This is `KarchinLab/opencravat-nf`, a Nextflow DSL2 bioinformatics pipeline for annotating human genome variants using [OpenCRAVAT](https://opencravat.org/). Built on the nf-core template (v4.1.0). The pipeline is versioned as v1.0.0dev, but OpenCRAVAT annotation is already implemented: `workflows/opencravat.nf` installs the required OC modules (`OPENCRAVAT_SETUP`, i.e. `oc module install-base` / `oc module install`) and runs annotation via either `OPENCRAVAT` (`oc run`, default — emits SQLite + optional TSV/VCF/Excel reports) or `OPENCRAVAT_VCFANNO` (`oc vcfanno`, fast VCF-only mode via `--vcfanno`).
 
 ## Commands
 

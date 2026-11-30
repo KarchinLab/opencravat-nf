@@ -17,7 +17,7 @@
                         "size": "Large",
                         "weight": "Bolder",
                         "color": "<% if (success) { %>Good<% } else { %>Attention<%} %>",
-                        "text": "KarchinLab/opencravat v${version} - ${runName}",
+                        "text": "KarchinLab/opencravat-nf v${version} - ${runName}",
                         "wrap": true
                     },
                     {

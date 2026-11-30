@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "KarchinLab/opencravat-nf"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - given-names: "Charles"
+    family-names: "Vaske"
+    email: "cvaske1@jh.edu"
+    affiliation: "Johns Hopkins University"
+    orcid: "https://orcid.org/0000-0001-8151-6612"
+  - given-names: "Rachel"
+    family-names: "Karchin"
+    affiliation: "Johns Hopkins University"
+    orcid: "https://orcid.org/0000-0002-5069-1239"
+repository-code: "https://github.com/KarchinLab/opencravat-nf"
+url: "https://github.com/KarchinLab/opencravat-nf"
+abstract: "A Nextflow DSL2 bioinformatics pipeline for annotating human genome variants with OpenCRAVAT. Input data can be in VCF, CRAVAT, HGVS, or ClinGen format; the pipeline downloads the selected OpenCRAVAT annotators and reference data, annotates each variant, and outputs a SQLite database of results, with optional VCF, TSV, or Excel reports."
+keywords:
+  - nextflow
+  - bioinformatics
+  - workflow
+  - pipeline
+  - variant annotation
+  - opencravat
+  - vcf
+license: MIT
+version: "1.0.0dev"
+date-released: "2026-11-29"

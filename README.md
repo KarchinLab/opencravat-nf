@@ -20,9 +20,15 @@ Input data can be in VCF, CRAVAT, HGVS, or ClinGen format, along with a [list of
 The pipeline will download reference data and the selected annotators, annotate each variant, and output a SQLite database of results.
 Reports in VCF, TSV, or Excel format can be generated with the `--reports` option.
 
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/guidelines/graphic_design/workflow_diagrams#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->
+![KarchinLab/opencravat-nf workflow](docs/images/metro_map.svg)
+
+The pipeline processes data in the following steps:
+
+- `OPENCRAVAT_SETUP` — downloads the selected OpenCRAVAT annotators and the reference data (genome mapper) they need.
+- `OC_BATCH` (`oc run`) — annotates the input variants, in one batch or several in parallel.
+- `OPENCRAVAT_MERGEREPORT` (`oc util mergesqlite` + `oc report`) — merges the batch results and writes the requested `--reports`.
+
+With `--vcfanno`, annotation instead runs through `OPENCRAVAT_VCFANNO` (`oc vcfanno`), producing annotated VCF directly and skipping the SQLite merge and reports.
 
 ## Usage
 

@@ -1,6 +1,6 @@
 {
-    "name": "KarchinLab/opencravat",
-    "homePage": "https://github.com/KarchinLab/opencravat",
+    "name": "KarchinLab/opencravat-nf",
+    "homePage": "https://github.com/KarchinLab/opencravat-nf",
     "repos": {
         "https://github.com/nf-core/modules.git": {
             "modules": {

@@ -1,0 +1,25 @@
+%%metro title: KarchinLab/opencravat-nf
+%%metro legend: bl
+%%metro line: main | Annotation | #4CAF50
+%%metro line: vcfanno | Fast VCF mode (--vcfanno) | #2196F3
+%%metro line: reports | Reports | #F5A623 | dashed
+
+graph LR
+    input[Input variants]
+    modules[OPENCRAVAT_SETUP]
+    run[OC_BATCH]
+    merge[OPENCRAVAT_MERGEREPORT]
+    sqlite[SQLite results]
+    reports[VCF / TSV / Excel reports]
+    vcfanno[OPENCRAVAT_VCFANNO]
+    vcf[Annotated VCF]
+
+    input -->|main| modules
+    modules -->|main| run
+    run -->|main| merge
+    merge -->|main| sqlite
+    merge -->|reports| reports
+
+    input -->|vcfanno| modules
+    modules -->|vcfanno| vcfanno
+    vcfanno -->|vcfanno| vcf

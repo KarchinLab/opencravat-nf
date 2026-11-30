@@ -1,7 +1,7 @@
 <!--
-# KarchinLab/opencravat pull request
+# KarchinLab/opencravat-nf pull request
 
-Many thanks for contributing to KarchinLab/opencravat!
+Many thanks for contributing to KarchinLab/opencravat-nf!
 
 Please fill in the appropriate checklist below (delete whatever is not relevant).
 -->

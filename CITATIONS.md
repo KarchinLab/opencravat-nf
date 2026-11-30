@@ -1,4 +1,4 @@
-# KarchinLab/opencravat: Citations
+# KarchinLab/opencravat-nf: Citations
 
 ## [nf-core](https://pubmed.ncbi.nlm.nih.gov/32055031/)
 

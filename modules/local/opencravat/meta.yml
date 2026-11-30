@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "opencravat"
 description: annotate and analyze variants with OpenCravat
-keywords: # # TODO nf-core: Add get the keywords from bio.tools
+keywords:
   - genomics
   - genome annotation
   - genetics
@@ -9,7 +9,7 @@ keywords: # # TODO nf-core: Add get the keywords from bio.tools
   - variant analysis
   - variant prioritisation
   - variant filtering
-  - variant effect prediciton
+  - variant effect prediction
   - SNP annotation
   - DNA mutation
   - rare disease
@@ -51,9 +51,9 @@ output:
             e.g. `[ id:'sample1' ]`
       - "*.sqlite":
           type: file
-          description: Annocations of the input variants, in OpenCravat SQLite format
+          description: Annotations of the input variants, in OpenCravat SQLite format
           pattern: "*.sqlite"
-          ontologies: # TODO add proper SQLite format via https://edamontologydocs.readthedocs.io/en/latest/getting_involved.html
+          ontologies: # SQLite Binary Format (EDAM format_3621)
             - edam: "http://edamontology.org/format_3621" # SQLite Binary Format
   versions_opencravat:
     - - "${task.process}":

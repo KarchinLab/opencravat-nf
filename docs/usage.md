@@ -375,45 +375,6 @@ nextflow run KarchinLab/opencravat-nf \
   --outdir ./results2
 ```
 
-OpenCRAVAT run options not available in the pipeline:
-
-| Option                 | Reason                                                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| -A ANNOTATORS_REPLACE  | doesn't make sense with our module directory setup                                                                                               |
-| -e EXCLUDES            | skipping packages too                                                                                                                            |
-| -d OUTPUT_DIR          | nextflow constraints this                                                                                                                        |
-| --startat              | fixed pipeline for nextflow                                                                                                                      |
-| --endat                | fixed pipeline for nextflow                                                                                                                      |
-| --skip                 | fixed pipeline for nextflow                                                                                                                      |
-| -c CONF                | extra complication for nextflow                                                                                                                  |
-| --cs CONFS             | extra complication for nextflow                                                                                                                  |
-| -v                     | no need in nextflow                                                                                                                              |
-| -x                     | no need in nextflow                                                                                                                              |
-| --newlog               | no need in nextflow                                                                                                                              |
-| --note NOTE            | no need in nextflow                                                                                                                              |
-| --mp                   | add this later as a run option                                                                                                                   |
-| --temp-files           | no need for nextflow                                                                                                                             |
-| --writeadmindb         | no need for nextflow                                                                                                                             |
-| --jobid JOBID          | no need for nextflow                                                                                                                             |
-| --version              | no need for nextflow                                                                                                                             |
-| --separatesample       | TODO: get feedback on exclusion                                                                                                                  |
-| --primary-transcript   | too complicated? TODO: get feedback                                                                                                              |
-| --cleanrun             | no need for nextflow                                                                                                                             |
-| --do-not-change-status | no need for nextflow                                                                                                                             |
-| --module-option        | too complex in general; not exposed                                                                                                              |
-| --system-option        | too complex?                                                                                                                                     |
-| --user-email           | TODO: get feedback on how to handle this                                                                                                         |
-| --user-email-opt-out   | TODO: get feedback on how to handle this                                                                                                         |
-| --silent               | no need in nextflow                                                                                                                              |
-| --concise-report       | no need in nextflow                                                                                                                              |
-| --package              | too complicated?                                                                                                                                 |
-| --filtersql            | too complicated?                                                                                                                                 |
-| --includesample        | too complicated?                                                                                                                                 |
-| --excludesample        | too complicated?                                                                                                                                 |
-| --md MD                | no need for nextflow                                                                                                                             |
-| -m MAPPER_NAME         | TODO: get feedback. not many of these?                                                                                                           |
-| -p POSTAGGREGATORS     | not exposed; `oc util mergesqlite`'s own default postaggregator set (tagsampler, casecontrol, varmeta, vcfinfo) always runs at merge/report time |
-
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
