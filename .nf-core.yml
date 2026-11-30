@@ -48,7 +48,7 @@ template:
   name: opencravat
   description: OpenCravat analyses and annotates germline and somatic human genome variants
   author: Charles Vaske
-  version: 0.9.0
+  version: 1.0.0dev
   force: true
   outdir: .
   skip_features:
