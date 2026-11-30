@@ -248,9 +248,8 @@ workflow OPENCRAVAT {
                     }
                     def batch_meta = [
                         // Not merged (just one batch overall): keep the single final id.
-                        // A single-file batch keeps that row's own id (matches the
-                        // pipeline's pre-v1.0.0 per-file behavior at --batch_size 1). Only
-                        // a genuine multi-file batch has no natural per-row id to reuse.
+                        // A single-file batch keeps that row's own id. Only a genuine
+                        // multi-file batch has no natural per-row id to reuse.
                         id: !multi_batch ? final_id : (batch.size() == 1 ? batch[0][0].id : "batch${idx}"),
                         final_id: final_id,
                         // A batch's own postaggregators (tagsampler, casecontrol, varmeta,
