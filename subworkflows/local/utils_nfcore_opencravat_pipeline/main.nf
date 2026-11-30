@@ -173,7 +173,7 @@ workflow PIPELINE_COMPLETION {
     hook_url        //  string: hook URL for notifications
 
     main:
-    summary_params = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
+    summary_params = paramsSummaryMap(parameters_schema: "nextflow_schema.json")
 
     //
     // Completion email and summary
