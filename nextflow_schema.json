@@ -128,7 +128,8 @@
                 },
                 "reports": {
                     "type": "string",
-                    "description": "Comma-separated report formats to generate (vcf, tsv, excel).",
+                    "description": "Comma-separated report formats to generate (vcf, tsv, excel, sigprofiler).",
+                    "help_text": "Each value names an OpenCRAVAT reporter: `vcf`, `tsv` and `excel` produce those formats, and `sigprofiler` runs the SigProfiler reporter, which writes `<name>.sigprofiler.tsv` in the CNAqc joint-table format consumed by the nf-core/sigprofiler module. In general `--reports <name>` installs and runs the `<name>reporter` module, so any reporter in the OpenCRAVAT store can be requested this way.",
                     "fa_icon": "fas fa-file-export"
                 },
                 "report_filter": {
