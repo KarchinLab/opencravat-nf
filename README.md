@@ -20,9 +20,27 @@ Input data can be in VCF, CRAVAT, HGVS, or ClinGen format, along with a [list of
 The pipeline will download reference data and the selected annotators, annotate each variant, and output a SQLite database of results.
 Reports in VCF, TSV, or Excel format can be generated with the `--reports` option.
 
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/guidelines/graphic_design/workflow_diagrams#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->
+![KarchinLab/opencravat-nf workflow](docs/images/metro_map.svg)
+
+The pipeline processes data in the following steps:
+
+- `OPENCRAVAT_SETUP` — downloads the selected OpenCRAVAT annotators and the reference data (genome mapper) they need.
+- `OC_BATCH` (`oc run`) — annotates the input variants, in one batch or several in parallel.
+- `OPENCRAVAT_MERGEREPORT` (`oc util mergesqlite` + `oc report`) — merges the batch results and writes the requested `--reports`.
+
+With `--vcfanno`, annotation instead runs through `OPENCRAVAT_VCFANNO` (`oc vcfanno`), producing annotated VCF directly and skipping the SQLite merge and reports.
+
+## Combining with other Nextflow pipelines
+
+opencravat-nf is usually the **last step** in a variant-analysis chain: an upstream pipeline calls variants and opencravat-nf annotates the resulting VCFs. It can read the output of several nf-core pipelines directly, so you don't have to build a samplesheet by hand:
+
+- [nf-core/sarek](https://nf-co.re/sarek) — germline and somatic variant calling. Pass its `variantcalled.csv` with `--input_format sarek`.
+- [nf-core/raredisease](https://nf-co.re/raredisease) — rare-disease (germline) calling. Point `--input` at the pipeline's output directory with `--input_format raredisease`.
+- [nf-core/oncoanalyser](https://nf-co.re/oncoanalyser) — somatic/cancer analysis. Point `--input` at the pipeline's output directory with `--input_format oncoanalyser`.
+
+See [Using nf-core/sarek output](#using-nf-coresarek-output) under [Usage](#usage) for the details, and note that each mode needs the genome translated explicitly (`--genome`), since upstream pipelines use different assembly names.
+
+To run these back-to-back automatically — launching opencravat-nf as soon as an upstream run finishes, and then triggering whatever comes next — you can chain the pipelines with **Node-RED** and the [Seqera Node-RED integration](https://seqeralabs.github.io/node-red-seqera/), which launches and monitors pipelines through a visual, drag-and-drop flow builder. The Seqera blog post [_Simplifying Workflow Automation: Node-RED Integration for Seqera_](https://seqera.io/blog/node-red/) walks through the setup, including chaining one pipeline's completion into the next (and, from the same flow, posting results to Slack, filing tickets, and more).
 
 ## Usage
 
@@ -221,9 +239,7 @@ nf-core pipelines lint
 <!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
 <!-- If you use KarchinLab/opencravat-nf for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
 
-<!-- TODO nf-core: Add bibliography of tools and data used in your pipeline -->
-
-An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
+The full list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 
 This pipeline uses code and infrastructure developed and maintained by the [nf-core](https://nf-co.re) community, reused here under the [MIT license](https://github.com/nf-core/tools/blob/main/LICENSE).
 

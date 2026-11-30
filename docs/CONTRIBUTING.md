@@ -143,7 +143,3 @@ If you use a new feature from core Nextflow, bump the minimum required Nextflow 
 ```bash
 nf-core pipelines bump-version --nextflow . <min_nf_version>
 ```
-
-## Pipeline specific contribution guidelines
-
-<!-- TODO: Add any pipeline specific contribution guidelines here, such as coding styles, procedures, checklists etc. -->

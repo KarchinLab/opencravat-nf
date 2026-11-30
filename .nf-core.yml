@@ -1,14 +1,14 @@
 repository_type: pipeline
 
-nf_core_version: 4.1.0
+nf_core_version: 4.2.2
 
 lint:
   files_unchanged:
     - assets/sendmail_template.txt
     - CODE_OF_CONDUCT.md
-    - assets/nf-core-opencravat_logo_light.png
-    - docs/images/nf-core-opencravat_logo_light.png
-    - docs/images/nf-core-opencravat_logo_dark.png
+    - assets/nf-core-opencravat-nf_logo_light.png
+    - docs/images/nf-core-opencravat-nf_logo_light.png
+    - docs/images/nf-core-opencravat-nf_logo_dark.png
     - .github/ISSUE_TEMPLATE/bug_report.yml
     - .github/PULL_REQUEST_TEMPLATE.md
     - .github/workflows/linting.yml
@@ -24,11 +24,12 @@ lint:
     - conf/igenomes_ignored.config
     - assets/multiqc_config.yml
     - CODE_OF_CONDUCT.md
-    - assets/nf-core-opencravat_logo_light.png
-    - docs/images/nf-core-opencravat_logo_light.png
-    - docs/images/nf-core-opencravat_logo_dark.png
+    - assets/nf-core-opencravat-nf_logo_light.png
+    - docs/images/nf-core-opencravat-nf_logo_light.png
+    - docs/images/nf-core-opencravat-nf_logo_dark.png
     - .github/ISSUE_TEMPLATE/config.yml
     - .github/workflows/branch.yml
+    - .github/workflows/linting_comment.yml
     - .github/actions/get-shards/action.yml
     - .github/actions/nf-test/action.yml
   actions_nf_test: false

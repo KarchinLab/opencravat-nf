@@ -1,11 +1,11 @@
-# KarchinLab/opencravat: Changelog
+# KarchinLab/opencravat-nf: Changelog
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## v1.0.0dev - [date]
 
-Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-co.re/) template.
+Initial release of KarchinLab/opencravat-nf, created with the [nf-core](https://nf-co.re/) template.
 
 ### `Added`
 
@@ -60,8 +60,8 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 - Updated the actions in `.github/workflows/nf-test.yml` off the deprecated Node 20 runtime and pinned them to full SHAs, matching the other workflows: `actions/checkout` v4 to v6, `nf-core/setup-nextflow` v2 to v3, `nf-core/setup-nf-test` v1 to v2.1.0 (which also drops the internal `actions/setup-java` step), and `conda-incubator/setup-miniconda` v3 to v4.0.1. `eWaterCycle/setup-apptainer` remains on Node 20; the action is unmaintained and its newest tag is older than `main` ([#OC-751](https://github.com/KarchinLab/opencravat-nf/issues/OC-751))
 - Fixed `nf-core pipelines lint` crashing outright under nf-core/tools 4.1.0: a stale `~/.nextflow/nf-core` config cache, left over from before the tool upgrade, held config data in the pre-4.1.0 flat-key format, which the upgraded tool misread as an empty `manifest.name` and crashed on (`IndexError` in the `files_exist` check). This was local machine state, not a repo issue, but clearing it surfaced two real gaps: a missing `.github/workflows/pr-comment.yml` and a stale `.github/workflows/linting.yml` ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
 - Removed `.github/workflows/linting_comment.yml`; it duplicated the new `pr-comment.yml`'s job with a different sticky-comment identifier, which would have posted two separate lint-result comments on every PR ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
-- Removed the stale, unmaintained `.github/CONTRIBUTING.md` (still referenced the old `KarchinLab/opencravat` name and out-of-date test commands); `docs/CONTRIBUTING.md` is the canonical, up-to-date copy ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
-- Adapted the new `.github/workflows/fix_linting.yml`'s repo guard, which checks the pipeline's logical name (`KarchinLab/opencravat`) rather than the actual GitHub repo (`KarchinLab/opencravat-nf`) in the upstream template, and swapped the nf-core-org-only `secrets.nf_core_bot_auth_token` for `secrets.GITHUB_TOKEN` — the same fix already applied to `template-version-comment.yml` ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
+- Removed the stale, unmaintained `.github/CONTRIBUTING.md` (still referenced the old `KarchinLab/opencravat-nf` name and out-of-date test commands); `docs/CONTRIBUTING.md` is the canonical, up-to-date copy ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
+- Adapted the new `.github/workflows/fix_linting.yml`'s repo guard, which checks the pipeline's logical name (`KarchinLab/opencravat-nf`) rather than the actual GitHub repo (`KarchinLab/opencravat-nf`) in the upstream template, and swapped the nf-core-org-only `secrets.nf_core_bot_auth_token` for `secrets.GITHUB_TOKEN` — the same fix already applied to `template-version-comment.yml` ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
 - Updated `subworkflows/nf-core/utils_nextflow_pipeline`, which had drifted one commit behind, and restored a missing `utils_nfcore_pipeline` test fixture pair (`main.workflow.nf.test`/`.snap`) ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
 - Removed a duplicate `.github/CONTRIBUTING.md` entry from `.nf-core.yml`'s `files_unchanged` ignore list (and the file itself, see above)
 - `README.md`: fixed the "contributing guidelines" link, which pointed at the now-removed `.github/CONTRIBUTING.md`, and the nf-core template version badge, which had never been updated past `3.5.2` ([#OC-823](https://github.com/KarchinLab/opencravat-nf/issues/OC-823))
@@ -74,3 +74,5 @@ Initial release of KarchinLab/opencravat, created with the [nf-core](https://nf-
 - Updated OpenCRAVAT (`open-cravat`) from 3.1.1 to 3.2.3, which adds `oc module freeze` / `oc module install-freeze` needed for `--annotator_lock_file`. 3.2.4 is not yet on Bioconda or the Galaxy Singularity depot
 
 ### `Deprecated`
+
+Nothing deprecated yet.

@@ -12,7 +12,7 @@
                     "opencravat": "3.2.3"
                 },
                 "Workflow": {
-                    "KarchinLab/opencravat": "v1.0.0dev"
+                    "KarchinLab/opencravat-nf": "v1.0.0dev"
                 }
             }
         ],
