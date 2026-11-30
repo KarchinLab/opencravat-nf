@@ -52,9 +52,9 @@ output:
   tsv_reports:
     - - meta:
           type: map
-      - "*.variant.tsv":
+      - "*.tsv":
           type: file
-          description: Variant-level TSV report
+          description: TSV report(s) — every TSV the requested reporters write, e.g. the variant/gene/sample/mapping reports from `tsvreporter` and the SigProfiler joint-table report (`<name>.sigprofiler.tsv`) from `--reports sigprofiler`
           optional: true
   vcf_reports:
     - - meta:

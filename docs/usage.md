@@ -48,7 +48,7 @@ Whenever a result combines samples from more than one input file, each row's sam
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | --annotators          | comma separated list of annotators. See the [store](https://run.opencravat.org/submit/nocache/index.html?store) for a list of potential modules                                         |
 | --annotator_lock_file | JSON module version lock file, as written by `oc module freeze`. Mutually exclusive with `--annotators`. See [Pinning module versions](#pinning-module-versions)                        |
-| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`                                                                                                          |
+| --reports             | comma separated list of reports to generate from sqlite: `tsv`, `vcf`, `excel`, `sigprofiler`                                                                                           |
 | --report_filter       | path to an OpenCRAVAT filter JSON file, applied when generating reports (requires `--reports`; not supported with `--vcfanno`). See [Filtering report output](#filtering-report-output) |
 | --vcfanno             | output only VCF, without SQLite output. Requires VCF input                                                                                                                              |
 | --batch_size          | number of input files per `oc run` invocation (batch); default `0` puts every input in one batch, `1` annotates each independently and in parallel                                      |
@@ -98,7 +98,7 @@ every module it needs never contacts a store at all.
 OpenCRAVAT filtering is a post-annotation step: `oc run` always annotates every
 input variant into the SQLite result database first, then applies the filter
 when generating reports (`--reports`) from that database. The SQLite output
-itself is left unfiltered — only the report files (`tsv`/`vcf`/`excel`)
+itself is left unfiltered — only the report files (`tsv`/`vcf`/`excel`/`sigprofiler`)
 reflect the filter. Use `--report_filter` to point at a filter file:
 
 ```bash

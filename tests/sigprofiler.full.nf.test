@@ -1,0 +1,71 @@
+nextflow_pipeline {
+
+    // Full test: really run the pipeline end to end with the SigProfiler
+    // reporter requested, to verify `--reports sigprofiler` installs the
+    // `sigprofilerreporter` module and produces a real
+    // `<name>.sigprofiler.tsv` in the CNAqc joint-table format that
+    // nf-core/sigprofiler consumes. Downloads the same ~1.8 GB base modules
+    // as the other full tests, so it's gated behind NFT_FULL_TESTS=true too
+    // -- see the `ignore` list in nf-test.config.
+    //
+    // The samplesheet is written here rather than checked in under
+    // tests/data/ because nf-test launches `nextflow run` from its own
+    // per-test scratch directory, not the project root (see the comment in
+    // batching.full.nf.test for the full explanation).
+
+    name "Test pipeline - SigProfiler reporter"
+    script "../main.nf"
+    tag "pipeline"
+    tag "sigprofiler"
+    tag "full"
+
+    test("reports sigprofiler - real report") {
+
+        when {
+            params {
+                def sheet = new File("$outputDir/samplesheet_sigprofiler.csv")
+                sheet.parentFile.mkdirs()
+                sheet.text = "input,genome\n${projectDir}/tests/data/vcf/test.hg38.vcf,hg38\n"
+
+                outdir  = "$outputDir"
+                input   = sheet.toString()
+                reports = "sigprofiler"
+            }
+        }
+
+        then {
+            assert workflow.success
+            def report = file("${params.outdir}/opencravat/test.hg38.sigprofiler.tsv")
+            assert report.exists()
+
+            def lines = report.readLines().findAll { it }
+            def header = lines[0].split('\t', -1)
+            // Fixed CNAqc joint-table header expected by the nf-core module.
+            assert header == ['chr', 'Indiv', 'from', 'to', 'ref', 'alt', 'NV']
+
+            // One row per (variant, sample). tests/data/vcf/test.hg38.vcf has
+            // 6 SNVs across 3 samples (NA00001-3); 5 of them are carried by at
+            // least one sample (22:10510000 is 0/0 or 0|0 in all three), giving
+            // 1 + 2 + 3 + 2 + 2 = 10 rows. The uncarried variant is absent
+            // because the reporter writes from the sample table, and
+            // indels/MNPs are dropped by default (include-indels=false).
+            def rows = lines.drop(1).collect { it.split('\t', -1) as List }
+            def variants = rows.collect { "${it[0]}:${it[2]}" } as Set
+            def samples = rows.collect { it[1] } as Set
+
+            assertAll(
+                { assert rows.size() == 10 },
+                { assert rows.every { it[0].startsWith('chr') } },
+                { assert rows.every { it[4] in ['A', 'C', 'G', 'T'] && it[5] in ['A', 'C', 'G', 'T'] } },
+                { assert rows.every { it[2] == it[3] } }, // SNVs: from == to
+                { assert samples == ['NA00001', 'NA00002', 'NA00003'] as Set },
+                { assert variants == ['chr20:68351', 'chr20:126836', 'chr20:1266119', 'chr22:10520000', 'chr12:25245350'] as Set },
+                // 22:10510000 is carried by no sample, so it is not written.
+                { assert !variants.contains('chr22:10510000') },
+                // The 1266119 variant is carried by all three samples.
+                { assert (rows.findAll { it[2] == '1266119' }.collect { it[1] } as Set) == ['NA00001', 'NA00002', 'NA00003'] as Set },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("reports sigprofiler - real report - versions") },
+            )
+        }
+    }
+}

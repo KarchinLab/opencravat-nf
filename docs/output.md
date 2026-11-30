@@ -24,7 +24,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
   - `<name>.variant.tsv` - Variant-level TSV report. Generated when `--reports tsv` is specified. Other levels (`<name>.gene.tsv`, `<name>.sample.tsv`, `<name>.mapping.tsv`) are also published if the tsvreporter is configured to write them (`--module-option tsvreporter.pages=...` via a custom `ext.args`).
   - `<name>.vcf` - Annotated VCF report. Generated when `--reports vcf` is specified.
   - `<name>.xlsx` - Excel report. Generated when `--reports excel` is specified.
-  - Multiple report types can be requested at once: `--reports tsv,vcf,excel`.
+  - `<name>.sigprofiler.tsv` - SigProfiler report. Generated when `--reports sigprofiler` is specified. A tab-delimited file in the CNAqc joint-table format (`chr`, `Indiv`, `from`, `to`, `ref`, `alt`, `NV`), one row per (variant, sample), that can be passed directly to the [nf-core/sigprofiler](https://nf-co.re/modules/sigprofiler) module for mutational-signature analysis. Only single-base substitutions are written by default; include indels/MNPs with `--module-option sigprofilerreporter.include-indels=true` via a custom `ext.args`.
+  - Multiple report types can be requested at once: `--reports tsv,vcf,excel,sigprofiler`.
   - When `--report_filter` is set, these report files only include variants matching the filter; the SQLite database above is unaffected and still contains every annotated variant. See [Filtering report output](usage.md#filtering-report-output).
 
 </details>

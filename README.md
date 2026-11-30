@@ -18,7 +18,7 @@
 
 Input data can be in VCF, CRAVAT, HGVS, or ClinGen format, along with a [list of annotators](https://ocstore.opencravat.org/) to run.
 The pipeline will download reference data and the selected annotators, annotate each variant, and output a SQLite database of results.
-Reports in VCF, TSV, or Excel format can be generated with the `--reports` option.
+Reports in VCF, TSV, Excel, or SigProfiler TSV format can be generated with the `--reports` option.
 
 ![KarchinLab/opencravat-nf workflow](docs/images/metro_map.svg)
 
@@ -107,7 +107,7 @@ OpenCRAVAT modules are downloaded from the [AWS Open Data](https://docs.opencrav
 
 By default, all input files are annotated together in one batch and merged into a single SQLite file with analysis and annotations (named via `--outname`, default `combined` when merging multiple inputs). Pass `--batch_size 1 --merge false` to instead produce one SQLite file per input row. Either way, the SQLite file(s) can be viewed by uploading to the [OpenCRAVAT Server](https://run.opencravat.org/server/nocache/login.html), or in a local web GUI with `oc gui`.
 
-Reports in VCF, TSV, or Excel format can be generated with the `--reports` option. The `--vcfanno` mode accepts only VCF input and outputs annotated VCF directly, skipping the SQLite step for much faster runtimes.
+Reports in VCF, TSV, Excel, or SigProfiler TSV format can be generated with the `--reports` option. The `--vcfanno` mode accepts only VCF input and outputs annotated VCF directly, skipping the SQLite step for much faster runtimes.
 
 To see the results of an example test run with a full size dataset refer to the [output](docs/output.md) documentation.
 
