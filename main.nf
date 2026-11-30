@@ -58,8 +58,7 @@ workflow KARCHINLAB_OPENCRAVAT {
     // WORKFLOW: Run pipeline
     //
     OPENCRAVAT (
-        samplesheet,
-        params.outdir,
+        samplesheet
     )
 
     emit:
@@ -107,6 +106,7 @@ workflow {
         params.plaintext_email,
         params.outdir,
         params.monochrome_logs,
+        params.hook_url,
     )
 
     publish:
