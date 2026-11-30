@@ -28,7 +28,6 @@ lint:
     - docs/images/nf-core-opencravat-nf_logo_light.png
     - docs/images/nf-core-opencravat-nf_logo_dark.png
     - .github/ISSUE_TEMPLATE/config.yml
-    - .github/workflows/branch.yml
     - .github/workflows/linting_comment.yml
     - .github/actions/get-shards/action.yml
     - .github/actions/nf-test/action.yml
