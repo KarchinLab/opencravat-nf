@@ -30,6 +30,18 @@ The pipeline processes data in the following steps:
 
 With `--vcfanno`, annotation instead runs through `OPENCRAVAT_VCFANNO` (`oc vcfanno`), producing annotated VCF directly and skipping the SQLite merge and reports.
 
+## Combining with other Nextflow pipelines
+
+opencravat-nf is usually the **last step** in a variant-analysis chain: an upstream pipeline calls variants and opencravat-nf annotates the resulting VCFs. It can read the output of several nf-core pipelines directly, so you don't have to build a samplesheet by hand:
+
+- [nf-core/sarek](https://nf-co.re/sarek) — germline and somatic variant calling. Pass its `variantcalled.csv` with `--input_format sarek`.
+- [nf-core/raredisease](https://nf-co.re/raredisease) — rare-disease (germline) calling. Point `--input` at the pipeline's output directory with `--input_format raredisease`.
+- [nf-core/oncoanalyser](https://nf-co.re/oncoanalyser) — somatic/cancer analysis. Point `--input` at the pipeline's output directory with `--input_format oncoanalyser`.
+
+See [Using nf-core/sarek output](#using-nf-coresarek-output) under [Usage](#usage) for the details, and note that each mode needs the genome translated explicitly (`--genome`), since upstream pipelines use different assembly names.
+
+To run these back-to-back automatically — launching opencravat-nf as soon as an upstream run finishes, and then triggering whatever comes next — you can chain the pipelines with **Node-RED** and the [Seqera Node-RED integration](https://seqeralabs.github.io/node-red-seqera/), which launches and monitors pipelines through a visual, drag-and-drop flow builder. The Seqera blog post [_Simplifying Workflow Automation: Node-RED Integration for Seqera_](https://seqera.io/blog/node-red/) walks through the setup, including chaining one pipeline's completion into the next (and, from the same flow, posting results to Slack, filing tickets, and more).
+
 ## Usage
 
 > [!NOTE]
