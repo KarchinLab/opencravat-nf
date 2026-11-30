@@ -32,7 +32,7 @@ sample3.hgvs.txt,hg19,sample3,hgvs
 
 ### Batching and merging runs
 
-Input rows are grouped into batches of `--batch_size` input files each, and each batch is annotated with its own `oc run` invocation. By default (`--batch_size 0`), every row - or every file discovered via `--input_format sarek`/`raredisease`/`oncoanalyser` - lands in a single batch, so there's exactly one `oc run` invocation covering everything. Pass `--batch_size 1` to annotate every input file independently and in parallel instead; values greater than 1 split the samplesheet into that many files per batch. `--batch_size` has no effect in `--vcfanno` mode, which always processes each input file independently.
+Input rows are grouped into batches of `--batch_size` input files each, and each batch is annotated with its own `oc run` invocation. By default (`--batch_size 0`), every row - or every file discovered via `--input_format sarek`/`raredisease`/`oncoanalyser`/`exomiser` - lands in a single batch, so there's exactly one `oc run` invocation covering everything. Pass `--batch_size 1` to annotate every input file independently and in parallel instead; values greater than 1 split the samplesheet into that many files per batch. `--batch_size` has no effect in `--vcfanno` mode, which always processes each input file independently.
 
 Because a single `oc run` invocation can only target one genome assembly, all rows in a batch must resolve to the same effective genome (a row's `genome` column, or `--genome` if unset). The pipeline validates this per batch and fails with a clear error if rows disagree - set a consistent `--genome`/`genome` column, or lower `--batch_size` so mismatched rows land in separate batches, to resolve it. The same applies to the `format` column: rows in a batch must all force the same format or all leave it unset.
 
@@ -54,7 +54,7 @@ Whenever a result combines samples from more than one input file, each row's sam
 | --batch_size          | number of input files per `oc run` invocation (batch); default `0` puts every input in one batch, `1` annotates each independently and in parallel                                      |
 | --merge               | combine all batch outputs into one merged result (default `true`); `false` keeps each batch's output separate                                                                           |
 | --outname             | output basename for the merged result when `--merge` is true; if unset, a single input keeps its own id, multiple inputs default to `combined`                                          |
-| --input_format        | set to `sarek`, `raredisease`, or `oncoanalyser` to accept output from those nf-core pipelines (see below)                                                                              |
+| --input_format        | set to `sarek`, `raredisease`, `oncoanalyser`, or `exomiser` to accept output from those tools/pipelines (see below)                                                                    |
 | --modules_dir         | path to an existing OpenCRAVAT modules directory to reuse across runs                                                                                                                   |
 | --save_modules_dir    | save the modules directory to `<outdir>/modules/` for future reuse                                                                                                                      |
 | --oc_store_url        | OpenCRAVAT module store to download from: `us` (default), `eu`, `default`, or a store URL. See [Module store](#module-store)                                                            |
@@ -300,6 +300,29 @@ oncoanalyser uses short assembly version names. Translate manually with `--genom
 - `meta.id` is derived from the tumor DNA id in the filename (`<tumor_dna_id>.purple.somatic.vcf.gz`), not the group/directory id.
 - OpenCRAVAT cancer annotators (e.g. COSMIC, ClinVar) are particularly valuable for this somatic use case.
 - All samples use the single genome given by `--genome`.
+
+## Using Exomiser output
+
+[Exomiser](https://exomiser.readthedocs.io) is a phenotype-driven variant prioritisation tool (packaged for Nextflow as [exomiser-nf](https://github.com/exomiser/exomiser-nf)). It takes a VCF plus a phenopacket and returns a ranked shortlist of likely-causative variants. You can feed that shortlist straight into opencravat-nf to annotate it: point `--input` at the Exomiser **results directory** and set `--input_format exomiser`. The pipeline discovers the prioritised VCFs at `*.vcf.gz`.
+
+```bash
+nextflow run KarchinLab/opencravat-nf \
+   --input exomiser_results \
+   --input_format exomiser \
+   --genome hg38 \
+   --annotators go,clinvar \
+   --reports tsv \
+   --outdir oc_out \
+   -profile docker
+```
+
+### Requirements and notes
+
+- **Exomiser must be configured to write VCF output.** Its default output is HTML/JSON/PARQUET; add `outputFormats: [VCF]` to the analysis YAML or output-options file. Without a `.vcf.gz` in the results directory there is nothing to annotate.
+- Exomiser writes against `hg19` or `hg38` (its `--assembly`). Set `--genome` to match; there is no automatic translation.
+- `meta.id` is derived from the VCF filename with a trailing `-exomiser` (Exomiser's default `outputFileName` suffix) and the `.vcf.gz` extension stripped, so `patient1-exomiser.vcf.gz` yields id `patient1`.
+- OpenCRAVAT re-annotates the variants from scratch; Exomiser's own `Exomiser=` INFO scores are **not** carried through as OpenCRAVAT columns. This mode is for adding OpenCRAVAT's annotation modules and viewer to an Exomiser shortlist, not for importing its ranking.
+- This is the reverse of the usual direction (an upstream caller feeding opencravat-nf). Exomiser is a downstream prioritizer, so running it _before_ opencravat-nf — rather than handing opencravat-nf's output to Exomiser — is what adds value.
 
 ## Managing the OpenCRAVAT modules directory
 
