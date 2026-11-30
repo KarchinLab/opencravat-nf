@@ -31,6 +31,16 @@ Please also follow our [Code of Conduct](https://github.com/KarchinLab/open-crav
 
 If you are not used to this workflow with Git, see the [GitHub documentation](https://help.github.com/en/github/collaborating-with-issues-and-pull-requests) or [Git resources](https://try.github.io/) for more information.
 
+### Branching model
+
+This pipeline follows the nf-core branch layout: all development happens on `dev`, and `main` holds released code only.
+
+- `dev` — where development happens. Open all feature, fix, and documentation pull requests against this branch.
+- `main` — the latest stable release only; nothing is pushed here between releases. Do not target it with ordinary pull requests.
+- `TEMPLATE` — a pristine copy of the upstream nf-core template, used only for automated template synchronisation. Never edit it by hand.
+
+Template updates (`nf-core pipelines sync`) are merged into `dev`, not `main`.
+
 ### Testing
 
 Once you have made your changes, run the pipeline with nf-test to test them locally.
