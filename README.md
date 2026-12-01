@@ -32,11 +32,12 @@ With `--vcfanno`, annotation instead runs through `OPENCRAVAT_VCFANNO` (`oc vcfa
 
 ## Combining with other Nextflow pipelines
 
-opencravat-nf is usually the **last step** in a variant-analysis chain: an upstream pipeline calls variants and opencravat-nf annotates the resulting VCFs. It can read the output of several nf-core pipelines directly, so you don't have to build a samplesheet by hand:
+opencravat-nf is usually the **last step** in a variant-analysis chain: an upstream pipeline calls variants and opencravat-nf annotates the resulting VCFs. It can read the output of several upstream pipelines and tools directly, so you don't have to build a samplesheet by hand:
 
 - [nf-core/sarek](https://nf-co.re/sarek) — germline and somatic variant calling. Pass its `variantcalled.csv` with `--input_format sarek`.
 - [nf-core/raredisease](https://nf-co.re/raredisease) — rare-disease (germline) calling. Point `--input` at the pipeline's output directory with `--input_format raredisease`.
 - [nf-core/oncoanalyser](https://nf-co.re/oncoanalyser) — somatic/cancer analysis. Point `--input` at the pipeline's output directory with `--input_format oncoanalyser`.
+- [Exomiser](https://exomiser.readthedocs.io) (via [exomiser-nf](https://github.com/exomiser/exomiser-nf)) — phenotype-driven variant prioritisation. Point `--input` at the Exomiser results directory (with VCF output enabled) with `--input_format exomiser`.
 
 See [Using nf-core/sarek output](#using-nf-coresarek-output) under [Usage](#usage) for the details, and note that each mode needs the genome translated explicitly (`--genome`), since upstream pipelines use different assembly names.
 

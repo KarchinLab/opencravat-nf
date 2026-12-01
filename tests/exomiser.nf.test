@@ -1,0 +1,64 @@
+nextflow_pipeline {
+
+    name "Test pipeline - exomiser input"
+    script "../main.nf"
+    tag "pipeline"
+    tag "exomiser"
+
+    test("exomiser - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                input        = "${projectDir}/tests/data/exomiser_out"
+                input_format = "exomiser"
+                genome       = "hg38"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert file("${params.outdir}/opencravat/PATIENT1.sqlite").exists() },
+                { assert snapshot(removeNextflowVersion("${params.outdir}/pipeline_info/opencravat_software_versions.yml")).match("exomiser - stub - versions") }
+            )
+        }
+    }
+
+    test("exomiser - error - input is not a directory") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                input        = "${projectDir}/tests/data/vcf/test.hg38.vcf.gz"
+                input_format = "exomiser"
+                genome       = "hg38"
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.stdout.any { it.contains("--input must be the pipeline output directory") } }
+            )
+        }
+    }
+
+    test("exomiser - error - no VCFs found") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                input        = "${projectDir}/tests/data"
+                input_format = "exomiser"
+                genome       = "hg38"
+            }
+        }
+
+        then {
+            assert workflow.failed
+        }
+    }
+}

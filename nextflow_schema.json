@@ -16,15 +16,15 @@
                     "type": "string",
                     "exists": true,
                     "mimetype": "text/csv",
-                    "description": "Path to the input. Either a comma-separated samplesheet, a nf-core/sarek variantcalled.csv (with --input_format sarek), or a pipeline output directory (with --input_format raredisease or oncoanalyser).",
-                    "help_text": "By default this is a sample sheet with information about the samples in your experiment: a comma-separated file with a header row. When using --input_format sarek, provide the <outdir>/csv/variantcalled.csv produced by nf-core/sarek instead. When using --input_format raredisease or oncoanalyser, provide the pipeline output directory itself; the relevant VCFs are discovered automatically.",
+                    "description": "Path to the input. Either a comma-separated samplesheet, a nf-core/sarek variantcalled.csv (with --input_format sarek), or a pipeline output directory (with --input_format raredisease, oncoanalyser or exomiser).",
+                    "help_text": "By default this is a sample sheet with information about the samples in your experiment: a comma-separated file with a header row. When using --input_format sarek, provide the <outdir>/csv/variantcalled.csv produced by nf-core/sarek instead. When using --input_format raredisease, oncoanalyser or exomiser, provide the pipeline output directory itself; the relevant VCFs are discovered automatically.",
                     "fa_icon": "fas fa-file-csv"
                 },
                 "input_format": {
                     "type": "string",
-                    "enum": ["sarek", "raredisease", "oncoanalyser"],
-                    "description": "Input format. Omit for a standard samplesheet. Use 'sarek' for a variantcalled.csv, or 'raredisease'/'oncoanalyser' to point --input at that pipeline's output directory.",
-                    "help_text": "When set to 'sarek', the pipeline accepts the variantcalled.csv file written by nf-core/sarek after variant calling (columns: patient,sample,variantcaller,vcf). When set to 'raredisease', --input must be the nf-core/raredisease output directory; case-level SNV VCFs are read from call_snv/genome/*_snv.vcf.gz. When set to 'oncoanalyser', --input must be the nf-core/oncoanalyser output directory; somatic VCFs are read from */purple/*.purple.somatic.vcf.gz. --genome defaults to hg38; set it if the upstream run did not use hg38, since the upstream genome names differ from opencravat-nf's.",
+                    "enum": ["sarek", "raredisease", "oncoanalyser", "exomiser"],
+                    "description": "Input format. Omit for a standard samplesheet. Use 'sarek' for a variantcalled.csv, or 'raredisease'/'oncoanalyser'/'exomiser' to point --input at that pipeline's output directory.",
+                    "help_text": "When set to 'sarek', the pipeline accepts the variantcalled.csv file written by nf-core/sarek after variant calling (columns: patient,sample,variantcaller,vcf). When set to 'raredisease', --input must be the nf-core/raredisease output directory; case-level SNV VCFs are read from call_snv/genome/*_snv.vcf.gz. When set to 'oncoanalyser', --input must be the nf-core/oncoanalyser output directory; somatic VCFs are read from */purple/*.purple.somatic.vcf.gz. When set to 'exomiser', --input must be the Exomiser results directory and the analysis must write VCF output (outputFormats: [VCF]); prioritised VCFs are read from *.vcf.gz. --genome defaults to hg38; set it if the upstream run did not use hg38, since the upstream genome names differ from opencravat-nf's.",
                     "fa_icon": "fas fa-file-import"
                 },
                 "outdir": {

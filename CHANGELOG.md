@@ -20,7 +20,7 @@ Initial release of KarchinLab/opencravat-nf, created with the [nf-core](https://
 ### `Added`
 
 - Annotate human genome variants (hg38 / hg19 / hg18) with any set of OpenCRAVAT annotators, from VCF, CRAVAT, HGVS, or ClinGen input
-- `--input_format sarek` / `raredisease` / `oncoanalyser` — read [nf-core/sarek](https://nf-co.re/sarek), [nf-core/raredisease](https://nf-co.re/raredisease) or [nf-core/oncoanalyser](https://nf-co.re/oncoanalyser) output directly as `--input`
+- `--input_format sarek` / `raredisease` / `oncoanalyser` / `exomiser` — read [nf-core/sarek](https://nf-co.re/sarek), [nf-core/raredisease](https://nf-co.re/raredisease), [nf-core/oncoanalyser](https://nf-co.re/oncoanalyser) or [Exomiser](https://exomiser.readthedocs.io) output directly as `--input`
 - `--annotator_lock_file` — install the exact OpenCRAVAT module versions listed in an `oc module freeze` JSON file, and run exactly those annotators
 - `--modules_dir` / `--save_modules_dir` — reuse an existing OpenCRAVAT modules directory across runs, or save the assembled one for later
 - `--batch_size` / `--merge` / `--outname` — annotate inputs in a single batch or several in parallel, then merge the results into one output or keep them separate

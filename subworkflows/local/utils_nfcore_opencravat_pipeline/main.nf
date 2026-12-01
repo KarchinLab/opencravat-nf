@@ -131,6 +131,19 @@ workflow PIPELINE_INITIALISATION {
                 [ [id: tumor_id, format: 'vcf'], vcf ]
             }
             .set { ch_samplesheet }
+    } else if (params.input_format == 'exomiser') {
+        // Exomiser writes one prioritised VCF per sample to its results directory as
+        // <outputFileName>.vcf.gz (tabix-indexed) when the analysis enables VCF output
+        // (outputFormats: [VCF]). --input is that results directory. Exomiser's default
+        // outputFileName is "<input-vcf-name>-exomiser", so a trailing "-exomiser" is
+        // stripped from the id to keep output names clean.
+        channel
+            .fromPath("${params.input}/*.vcf.gz", checkIfExists: true)
+            .map { vcf ->
+                def id = vcf.name.replaceAll('(-exomiser)?\\.vcf\\.gz$', '')
+                [ [id: id, format: 'vcf'], vcf ]
+            }
+            .set { ch_samplesheet }
     } else {
         channel
             .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
@@ -235,7 +248,7 @@ def validateInputParameters() {
     if (params.reports && params.vcfanno) {
         error("--reports is not supported with --vcfanno (fast VCF-only mode produces no SQLite result to generate reports from).")
     }
-    if (params.input_format in ['raredisease', 'oncoanalyser']) {
+    if (params.input_format in ['raredisease', 'oncoanalyser', 'exomiser']) {
         if (!file(params.input).isDirectory()) {
             error("--input must be the pipeline output directory when --input_format is '${params.input_format}'")
         }
